@@ -26,7 +26,6 @@ pub struct CdpRecipeStep {
 pub enum CdpError {
     Io(String),
     Protocol(String),
-    Timeout,
 }
 
 impl std::fmt::Display for CdpError {
@@ -34,7 +33,6 @@ impl std::fmt::Display for CdpError {
         match self {
             CdpError::Io(s) => write!(f, "io: {s}"),
             CdpError::Protocol(s) => write!(f, "protocol: {s}"),
-            CdpError::Timeout => write!(f, "timeout"),
         }
     }
 }
@@ -42,7 +40,7 @@ impl std::fmt::Display for CdpError {
 impl std::error::Error for CdpError {}
 
 fn base64_encode(input: &[u8]) -> String {
-    let mut out = String::with_capacity((input.len() + 2) / 3 * 4);
+    let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
     for chunk in input.chunks(3) {
         let b0 = chunk[0];
         let b1 = chunk.get(1).copied().unwrap_or(0);

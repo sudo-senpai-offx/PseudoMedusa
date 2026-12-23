@@ -18,7 +18,7 @@ jobs:
           toolchain: stable
           override: true
 
-      - name: cargo check (offline-safe)
+      - name: cargo check (all targets)
         run: cargo check --all-targets
         working-directory: gateway
 
@@ -45,7 +45,7 @@ jobs:
           node-version: "20"
 
       - name: Install SDK deps + typecheck
-        run: npm ci && npx tsc --noEmit
+        run: npm install && npx tsc --noEmit
         working-directory: sdk
 
   lightpanda-cdp-benchmark:
@@ -59,16 +59,68 @@ jobs:
           toolchain: stable
           override: true
 
+      - name: Install Lightpanda
+        run: |
+          # Install Lightpanda binary for CDP benchmarking
+          curl -fsSL https://github.com/lightpanda-io/lightpanda/releases/latest/download/lightpanda-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C /usr/local/bin lightpanda
+          lightpanda --version
+
       - name: Build gateway
         run: cargo build --release
         working-directory: gateway
 
       - name: Run Lightpanda CDP RSS benchmark
         run: |
-          # Start Lightpanda (vendored via cargo or prebuilt binary)
-          # Then run 20 consecutive CDP context create/dispose cycles via
-          # the gateway's /run endpoint against a cdp provider manifest.
-          # Assert peak RSS stays below 150 MB.
-          echo "Lightpanda CDP RSS benchmark: see gateway/src/cdp.rs for the ephemeral context lifecycle."
-          echo "Peak RSS target: <150 MB per context (Semaphore(3) guardrail)."
+          # Start Lightpanda CDP server
+          lightpanda serve --port 9222 &
+          LPID=$!
+          sleep 3
+
+          # Build and start gateway
+          cargo build --release
+          PSEUDOMEDUSA_ADDR=127.0.0.1:8080 PSEUDOMEDUSA_MAX_CDP=3 ./target/release/pseudomedusa-gateway &
+          GWID=$!
+          sleep 2
+
+          # Verify gateway is up
+          curl -sf http://127.0.0.1:8080/health
+
+          # Run 20 consecutive CDP context create/dispose cycles via cdp probe
+          PASS=0
+          FAIL=0
+          MAX_RSS_KB=0
+          for i in $(seq 1 20); do
+            RESP=$(curl -sf -X POST http://127.0.0.1:8080/probe/cdp.dom-extract)
+            OK=$(echo "$RESP" | python3 -c "import json,sys; print(json.load(sys.stdin).get('pass', False))" 2>/dev/null || echo "False")
+            if [ "$OK" = "True" ]; then
+              PASS=$((PASS + 1))
+            else
+              FAIL=$((FAIL + 1))
+            fi
+            # Check Lightpanda RSS
+            RSS=$(ps -o rss= -p $LPID 2>/dev/null || echo 0)
+            if [ "$RSS" -gt "$MAX_RSS_KB" ]; then
+              MAX_RSS_KB=$RSS
+            fi
+            sleep 0.5
+          done
+
+          echo "CDP contexts created/disposed: $PASS passed, $FAIL failed"
+          echo "Peak Lightpanda RSS: ${MAX_RSS_KB} KB ($((MAX_RSS_KB / 1024)) MB)"
+
+          # Cleanup
+          kill $GWID 2>/dev/null || true
+          kill $LPID 2>/dev/null || true
+
+          # Assertions
+          if [ "$FAIL" -gt 0 ]; then
+            echo "ERROR: $FAIL CDP cycles failed"
+            exit 1
+          fi
+          if [ "$MAX_RSS_KB" -gt 153600 ]; then
+            echo "ERROR: Peak RSS ${MAX_RSS_KB} KB exceeds 150 MB limit"
+            exit 1
+          fi
+          echo "Lightpanda CDP benchmark PASSED"
         working-directory: gateway

@@ -160,7 +160,7 @@ struct ProviderHealth {
 
 impl ProviderHealth {
     fn is_banned(&self) -> bool {
-        self.banned_until.map_or(false, |t| t > Instant::now())
+        self.banned_until.is_some_and(|t| t > Instant::now())
     }
 
     // Lower score = better (latency weighted, failures penalise heavily)
@@ -291,15 +291,14 @@ impl Registry {
         ban_ttl: Duration,
     ) {
         let mut inner = self.inner.lock().await;
-        if let Some(vec) = inner.by_capability.get_mut(capability) {
-            if let Some((_, health)) = vec.get_mut(index) {
+        if let Some(vec) = inner.by_capability.get_mut(capability)
+            && let Some((_, health)) = vec.get_mut(index) {
                 if ok {
                     health.record_success(latency_ms);
                 } else {
                     health.record_failure(ban_ttl);
                 }
             }
-        }
     }
 
     pub async fn snapshot(&self) -> Vec<ProviderSnapshot> {
@@ -391,6 +390,7 @@ impl Router {
 // Drivers
 // ---------------------------------------------------------------------------
 
+#[allow(clippy::large_enum_variant)]
 pub enum DriverOutcome {
     /// Streamed response: (status, content-type, byte stream). Errors upstream are
     /// mapped into io errors so nothing is ever buffered in RAM.
@@ -404,7 +404,11 @@ pub enum DriverOutcome {
 }
 
 /// Fill `{key}` placeholders in an endpoint template. Lookup order:
-/// 1) URI query parameter `key`, 2) JSON body field `key`, 3) empty string.
+///
+/// 1. URI query parameter `key`
+/// 2. JSON body field `key`
+/// 3. Empty string
+///
 /// Keeps the http driver generic across providers without hardcoding params.
 fn fill_template(tmpl: &str, query: Option<&str>, body_json: Option<&Value>) -> String {
     let mut out = String::new();
@@ -434,6 +438,7 @@ fn fill_template(tmpl: &str, query: Option<&str>, body_json: Option<&Value>) -> 
     out
 }
 
+#[allow(clippy::io_other_error)]
 pub async fn drive_http(
     manifest: &ProviderManifest,
     capability: &str,
@@ -789,7 +794,7 @@ pub async fn probe(
                 .timeout(Duration::from_millis(manifest.timeout_ms))
                 .redirect(reqwest::redirect::Policy::default())
                 .build()
-                .unwrap_or(reqwest::Client::new());
+                .unwrap_or_default();
 
             let is_post = method == Method::POST;
             let mut req_builder = client.request(method.clone(), &url);
@@ -869,8 +874,8 @@ pub async fn probe(
                 Ok((_status, output)) => {
                     let byte_len = output.len();
                     let text = String::from_utf8_lossy(&output);
-                    let pass = (probe.expect_contains.is_empty()
-                        || text.contains(&probe.expect_contains));
+                    let pass = probe.expect_contains.is_empty()
+                        || text.contains(&probe.expect_contains);
                     let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
                     json!({
                         "id": provider_id,

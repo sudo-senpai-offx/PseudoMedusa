@@ -5,7 +5,6 @@
 //! runs with a bounded semaphore, output streams back to the HTTP response, and
 //! temp files are cleaned up via a Drop guard.
 
-use crate::Value;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::fs;
@@ -230,38 +229,4 @@ impl From<&CliTomlManifest> for CliManifest {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Render {{input.field}} placeholders in args from JSON input (for HTTP-style
-// POST bodies passed to CLI tools that accept stdin/text input).
-// ---------------------------------------------------------------------------
 
-pub fn render_cli_args(args: &[String], input: &Value) -> Vec<String> {
-    args.iter()
-        .map(|a| {
-            let mut out = a.clone();
-            // Replace {{input.field}} with string values from JSON body
-            if let Some(obj) = input.as_object() {
-                for (k, v) in obj {
-                    let placeholder = format!("{{{{input.{}}}}}", k);
-                    if let Some(s) = v.as_str() {
-                        out = out.replace(&placeholder, s);
-                    }
-                }
-            }
-            out
-        })
-        .collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn renders_placeholders() {
-        let args = vec!["-i {{input.file}}".to_string(), "{{output.file}}".to_string()];
-        let input = serde_json::json!({"file": "/tmp/in.mp4"});
-        let rendered = render_cli_args(&args, &input);
-        assert!(rendered[0].contains("/tmp/in.mp4"));
-    }
-}

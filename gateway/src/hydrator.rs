@@ -62,6 +62,12 @@ pub struct Hydrator {
     client: reqwest::Client,
 }
 
+impl Default for Hydrator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Hydrator {
     pub fn new() -> Self {
         Self {
@@ -99,11 +105,10 @@ impl Hydrator {
                     return false;
                 }
                 // Skip nodes returning 403/429 errors.
-                if let Some(err) = &info.http.error {
-                    if err.contains("403") || err.contains("429") {
+                if let Some(err) = &info.http.error
+                    && (err.contains("403") || err.contains("429")) {
                         return false;
                     }
-                }
                 // Search must work reliably.
                 if info.timing.search.success_percentage < 80.0 {
                     return false;

@@ -103,11 +103,10 @@ async fn find_manifest_by_capability(
 ) -> Option<crate::ProviderManifest> {
     let inner = router.registry.inner.lock().await;
     for (cap, vec) in &inner.by_capability {
-        if cap == capability {
-            if let Some((manifest, _)) = vec.first() {
+        if cap == capability
+            && let Some((manifest, _)) = vec.first() {
                 return Some(manifest.clone());
             }
-        }
     }
     None
 }
@@ -165,7 +164,7 @@ pub async fn run_pipeline(
             }
             "cdp" => {
                 let input: serde_json::Value = serde_json::from_slice(&body_bytes).unwrap_or_default();
-                crate::drive_cdp(&router, &manifest, &step.capability, &input).await
+                crate::drive_cdp(router, &manifest, &step.capability, &input).await
             }
             "wasm" => {
                 return Err(PipelineError::InvalidStep(format!(
