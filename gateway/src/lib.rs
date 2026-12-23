@@ -5,7 +5,8 @@
 use axum::{
     body::{Body, Bytes},
     extract::{Path, State},
-    http::{header, HeaderMap, Method, StatusCode, Uri},
+    http::{header, HeaderMap, Method, Request, StatusCode, Uri},
+    middleware,
     response::{IntoResponse, Json, Response},
     routing::post,
 };
@@ -38,6 +39,9 @@ pub struct Config {
     pub default_timeout_secs: u64,
     pub cdp_endpoint: String,
     pub ban_ttl_secs: u64,
+    /// Optional bearer token for LAN/Tailscale exposure. When set, all
+    /// requests require `Authorization: Bearer <token>`.
+    pub auth_token: Option<String>,
 }
 
 impl Default for Config {
@@ -48,6 +52,7 @@ impl Default for Config {
             default_timeout_secs: 30,
             cdp_endpoint: "ws://127.0.0.1:9222".to_string(),
             ban_ttl_secs: 600, // 10 minutes
+            auth_token: None,
         }
     }
 }
@@ -676,14 +681,53 @@ pub async fn list_manifests(State(router): State<Arc<Router>>) -> Response {
 // Router axum app factory
 // ---------------------------------------------------------------------------
 
+/// Auth middleware: requires `Authorization: Bearer <token>` when
+/// `config.auth_token` is set. Skips auth for /health only.
+async fn auth_middleware(
+    State(router): State<Arc<Router>>,
+    request: Request<Body>,
+    next: middleware::Next,
+) -> Result<Response, StatusCode> {
+    let token = match &router.config.auth_token {
+        Some(t) => t.clone(),
+        None => return Ok(next.run(request).await),
+    };
+
+    // Skip auth for health endpoint
+    let path = request.uri().path();
+    if path == "/health" {
+        return Ok(next.run(request).await);
+    }
+
+    let headers = request.headers();
+    let auth = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+
+    let expected = format!("Bearer {token}");
+    if auth == expected {
+        Ok(next.run(request).await)
+    } else {
+        Err(StatusCode::UNAUTHORIZED)
+    }
+}
+
 pub fn app(router: Arc<Router>) -> axum::Router {
-    axum::Router::new()
+    let mut r = axum::Router::new()
         .route("/", axum::routing::get(home))
         .route("/run/{capability}", post(run))
         .route("/health", axum::routing::get(health))
         .route("/manifests", axum::routing::get(list_manifests))
         .route("/metrics", axum::routing::get(metrics))
-        .with_state(router)
+        .with_state(router.clone());
+
+    // Apply auth middleware only when a token is configured
+    if router.config.auth_token.is_some() {
+        r = r.route_layer(middleware::from_fn_with_state(router, auth_middleware));
+    }
+
+    r
 }
 
 /// Spawn the PseudoMedusa gateway as an embeddable service.

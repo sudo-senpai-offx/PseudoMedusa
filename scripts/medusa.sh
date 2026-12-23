@@ -2,11 +2,20 @@
 # medusa.sh — PseudoMedusa PC daemon controller
 #
 # Usage:
-#   ./medusa.sh start       # Start lightpanda + gateway in background
-#   ./medusa.sh stop        # Stop all PseudoMedusa processes
-#   ./medusa.sh status      # Show running processes + /health
-#   ./medusa.sh bench       # Quick RSS + latency smoke test
-#   ./medusa.sh run <cap>   # Run a capability via curl (e.g., "run search.web q=test")
+#   ./medusa.sh start                    # Start lightpanda + gateway (localhost only)
+#   ./medusa.sh start --lan              # Start gateway on 0.0.0.0:8080 with auth token
+#   ./medusa.sh start --lan --token XXX  # Start gateway on LAN with specific token
+#   ./medusa.sh stop                     # Stop all PseudoMedusa processes
+#   ./medusa.sh status                   # Show running processes + /health
+#   ./medusa.sh bench                    # Quick RSS + latency smoke test
+#   ./medusa.sh run <cap>                # Run a capability via curl
+#   ./medusa.sh token                    # Generate a bearer token
+#
+# Environment:
+#   PSEUDOMEDUSA_ADDR        Bind address (default: 127.0.0.1:8080)
+#   PSEUDOMEDUSA_AUTH_TOKEN  Bearer token for LAN access
+#   PSEUDOMEDUSA_MAX_CDP     Max CDP contexts (default: 8)
+#   PSEUDOMEDUSA_MAX_CLI     Max CLI jobs (default: 16)
 #
 # Designed for PC-first deployment (Linux systemd --user). Adapt the service
 # unit for macOS (launchd) or Windows (scheduled task) as needed.
@@ -14,8 +23,8 @@ set -euo pipefail
 
 GATEWAY_BIN="./target/release/pseudomedusa-gateway"
 LIGHTPANDA_BIN="${LIGHTPANDA_BIN:-lightpanda}"
-PORT="${PSEUDOMEDUSA_ADDR:-127.0.0.1:8080}"
-HTTP_PORT="${PORT#*:}"
+BIND_ADDR="${PSEUDOMEDUSA_ADDR:-127.0.0.1:8080}"
+PORT="${BIND_ADDR#*:}"
 PID_DIR="${HOME}/.local/state/pseudomedusa"
 LIGHTPANDA_PID_FILE="${PID_DIR}/lightpanda.pid"
 GATEWAY_PID_FILE="${PID_DIR}/gateway.pid"
@@ -28,10 +37,36 @@ is_running() {
     [[ -f "${pid_file}" ]] && kill -0 "$(cat "${pid_file}")" 2>/dev/null
 }
 
+generate_token() {
+    python3 -c "import secrets; print(secrets.token_urlsafe(24))" 2>/dev/null \
+    || openssl rand -base64 24 2>/dev/null \
+    || head -c 32 /dev/urandom | base64 | tr -d '\n'
+}
+
 cmd_start() {
+    local lan_mode=false
+    local auth_token="${PSEUDOMEDUSA_AUTH_TOKEN:-}"
+
+    # Parse args
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --lan) lan_mode=true; shift ;;
+            --token) auth_token="$2"; shift 2 ;;
+            *) shift ;;
+        esac
+    done
+
     if is_running "${GATEWAY_PID_FILE}"; then
         echo "PseudoMedusa gateway already running (PID $(cat "${GATEWAY_PID_FILE}"))"
         return 0
+    fi
+
+    # Determine bind address
+    local bind_addr
+    if ${lan_mode}; then
+        bind_addr="0.0.0.0:8080"
+    else
+        bind_addr="127.0.0.1:8080"
     fi
 
     echo "[medusa] Starting Lightpanda on :9222…"
@@ -48,10 +83,23 @@ cmd_start() {
         sleep 0.5
     done
 
-    echo "[medusa] Starting PseudoMedusa gateway on ${PORT}…"
-    nohup PSEUDOMEDUSA_ADDR="${PORT}" \
+    # Generate token if LAN mode and no token provided
+    if ${lan_mode} && [[ -z "${auth_token}" ]]; then
+        auth_token=$(generate_token)
+        echo "[medusa] Generated auth token: ${auth_token}"
+    fi
+
+    echo "[medusa] Starting PseudoMedusa gateway on ${bind_addr}…"
+    if ${lan_mode}; then
+        echo "[medusa] LAN mode: 0.0.0.0:8080 (bearer token required)"
+    else
+        echo "[medusa] Localhost mode: 127.0.0.1:8080"
+    fi
+
+    nohup PSEUDOMEDUSA_ADDR="${bind_addr}" \
         PSEUDOMEDUSA_MAX_CDP=8 \
         PSEUDOMEDUSA_MAX_CLI=16 \
+        PSEUDOMEDUSA_AUTH_TOKEN="${auth_token}" \
         "${GATEWAY_BIN}" \
         > "${LOG_DIR}/gateway.log" 2>&1 &
     echo $! > "${GATEWAY_PID_FILE}"
@@ -144,6 +192,10 @@ cmd_run() {
     local cap="$1"
     shift
     local query="${*:-}"
+    local auth_header=""
+    if [[ -n "${PSEUDOMEDUSA_AUTH_TOKEN:-}" ]]; then
+        auth_header="-H \"Authorization: Bearer ${PSEUDOMEDUSA_AUTH_TOKEN}\""
+    fi
 
     if ! is_running "${GATEWAY_PID_FILE}"; then
         echo "Gateway not running. Run: $0 start"
@@ -168,7 +220,23 @@ cmd_run() {
         url="${url}?${qs}"
     fi
 
-    curl -s -X POST "${url}" -H "Content-Type: application/json" -d '{}' | python3 -m json.tool 2>/dev/null || curl -s -X POST "${url}"
+    eval curl -s -X POST "${url}" \
+        -H "Content-Type: application/json" \
+        ${auth_header} \
+        -d '{}' | python3 -m json.tool 2>/dev/null || \
+    eval curl -s -X POST "${url}" ${auth_header}
+}
+
+cmd_token() {
+    if is_running "${GATEWAY_PID_FILE}"; then
+        echo "Gateway is running. Token is configured at startup."
+        echo "Use: ./medusa.sh stop && ./medusa.sh start --lan --token <your-token>"
+    else
+        echo "Generated bearer token:"
+        generate_token
+        echo ""
+        echo "Usage: ./medusa.sh start --lan --token <token>"
+    fi
 }
 
 cmd_install_service() {
@@ -199,20 +267,24 @@ EOF
 }
 
 case "${1:-}" in
-    start)   cmd_start ;;
+    start)   cmd_start "${@:2}" ;;
     stop)    cmd_stop ;;
     status)  cmd_status ;;
     bench)   cmd_bench ;;
     run)     cmd_run "${@:2}" ;;
+    token)   cmd_token ;;
     install) cmd_install_service ;;
     *)
-        echo "Usage: $0 {start|stop|status|bench|run <cap>|install}"
+        echo "Usage: $0 {start|stop|status|bench|run <cap>|token|install}"
         echo ""
-        echo "  start   - Launch lightpanda + gateway daemon"
+        echo "  start [--lan] [--token TOKEN]  - Launch lightpanda + gateway daemon"
+        echo "                                   --lan: bind to 0.0.0.0:8080 (LAN/Tailscale)"
+        echo "                                   --token: set bearer token for LAN access"
         echo "  stop    - Stop all PseudoMedusa processes"
         echo "  status  - Show process + health status"
         echo "  bench   - Smoke test /metrics and RSS"
         echo "  run     - POST to /run/{capability} (e.g., run search.web q=test)"
+        echo "  token   - Generate a bearer token"
         echo "  install - Install systemd --user service"
         exit 1
         ;;

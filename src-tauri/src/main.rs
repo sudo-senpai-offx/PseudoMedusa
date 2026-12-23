@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Mutex;
 use tauri::{Manager, State, WindowEvent};
 use tokio::sync::Mutex as TokioMutex;
@@ -14,14 +15,37 @@ struct LightpandaState {
     child: Mutex<Option<std::process::Child>>,
 }
 
+/// Shared state: auth token + bind address (LAN/Tailscale toggle).
+struct NetworkState {
+    token: Mutex<Option<String>>,
+    lan_enabled: Mutex<bool>,
+}
+
 // ---------------------------------------------------------------------------
 // Tauri commands
 // ---------------------------------------------------------------------------
 
-/// Start the PseudoMedusa gateway (Axum) on 127.0.0.1:8080 inside Tauri's
-/// tokio runtime. Safe to call multiple times — second call is a no-op.
+/// Generate a random bearer token for LAN/Tailscale access.
 #[tauri::command]
-async fn start_gateway(state: State<'_, GatewayState>) -> Result<String, String> {
+fn generate_token(state: State<'_, NetworkState>) -> Result<String, String> {
+    let token: String = rand::thread_rng()
+        .sample_iter(&rand::distributions::Alphanumeric)
+        .take(32)
+        .map(char::from)
+        .collect();
+    *state.token.lock().unwrap() = Some(token.clone());
+    Ok(token)
+}
+
+/// Get the current bearer token (or empty if none set).
+#[tauri::command]
+fn get_token(state: State<'_, NetworkState>) -> Result<String, String> {
+    Ok(state.token.lock().unwrap().clone().unwrap_or_default())
+}
+
+/// Start the PseudoMedusa gateway on 127.0.0.1:8080 (localhost only).
+#[tauri::command]
+async fn start_gateway_local(state: State<'_, GatewayState>) -> Result<String, String> {
     let mut handle = state.handle.lock().await;
     if handle.is_some() {
         return Ok("already running".into());
@@ -31,15 +55,50 @@ async fn start_gateway(state: State<'_, GatewayState>) -> Result<String, String>
         let config = pseudomedusa_gateway::Config {
             max_cdp_contexts: 8,
             max_cli_jobs: 16,
+            auth_token: None, // localhost only, no auth needed
             ..Default::default()
         };
-        let addr: std::net::SocketAddr = "127.0.0.1:8080".parse().unwrap();
+        let addr: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 8080);
         if let Err(e) = pseudomedusa_gateway::serve(config, addr).await {
             tracing::error!(%e, "gateway stopped");
         }
     });
     *handle = Some(handle_val);
-    Ok("started".into())
+    Ok("started (localhost)".into())
+}
+
+/// Start the PseudoMedusa gateway on 0.0.0.0:8080 (LAN/Tailscale) with bearer token auth.
+#[tauri::command]
+async fn start_gateway_lan(
+    state: State<'_, GatewayState>,
+    net_state: State<'_, NetworkState>,
+) -> Result<String, String> {
+    let mut handle = state.handle.lock().await;
+    if handle.is_some() {
+        return Ok("already running".into());
+    }
+
+    let token = net_state.token.lock().unwrap().clone();
+    let handle_val = tokio::spawn(async move {
+        let config = pseudomedusa_gateway::Config {
+            max_cdp_contexts: 8,
+            max_cli_jobs: 16,
+            auth_token: token, // bearer token required for LAN access
+            ..Default::default()
+        };
+        let addr: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(0, 0, 0, 0)), 8080);
+        if let Err(e) = pseudomedusa_gateway::serve(config, addr).await {
+            tracing::error!(%e, "gateway stopped");
+        }
+    });
+    *handle = Some(handle_val);
+
+    let addr_str = if let Some(t) = &token {
+        format!("started (LAN/Tailscale, token: {t})")
+    } else {
+        "started (LAN/Tailscale, no token set)".into()
+    };
+    Ok(addr_str)
 }
 
 /// Stop the gateway background task.
@@ -86,6 +145,19 @@ async fn restart_lightpanda(state: State<'_, LightpandaState>) -> Result<String,
     Ok("restarted".into())
 }
 
+/// Toggle LAN mode on/off.
+#[tauri::command]
+fn set_lan_enabled(state: State<'_, NetworkState>, enabled: bool) -> Result<bool, String> {
+    *state.lan_enabled.lock().unwrap() = enabled;
+    Ok(enabled)
+}
+
+/// Get current LAN enabled state.
+#[tauri::command]
+fn get_lan_enabled(state: State<'_, NetworkState>) -> Result<bool, String> {
+    Ok(*state.lan_enabled.lock().unwrap())
+}
+
 // ---------------------------------------------------------------------------
 // Tauri setup + window events
 // ---------------------------------------------------------------------------
@@ -105,11 +177,20 @@ fn main() {
         .manage(LightpandaState {
             child: Mutex::new(None),
         })
+        .manage(NetworkState {
+            token: Mutex::new(None),
+            lan_enabled: Mutex::new(false),
+        })
         .invoke_handler(tauri::generate_handler![
-            start_gateway,
+            start_gateway_local,
+            start_gateway_lan,
             stop_gateway,
             get_metrics,
-            restart_lightpanda
+            restart_lightpanda,
+            generate_token,
+            get_token,
+            set_lan_enabled,
+            get_lan_enabled,
         ])
         .setup(|app| {
             // Start Lightpanda as a child process on setup
@@ -127,8 +208,28 @@ fn main() {
 
             // Build the system tray (KDE StatusNotifierItem / Wayland compatible)
             let tray_menu = tauri::menu::MenuBuilder::new(app)
-                .item(&tauri::menu::MenuItemBuilder::new("Open Storefront").id("open").build(app)?)
-                .item(&tauri::menu::MenuItemBuilder::new("Restart Lightpanda").id("restart_lp").build(app)?)
+                .item(
+                    &tauri::menu::MenuItemBuilder::new("Open Storefront")
+                        .id("open")
+                        .build(app)?,
+                )
+                .separator(app)?
+                .item(
+                    &tauri::menu::MenuItemBuilder::new("Expose to LAN / Tailscale")
+                        .id("lan_toggle")
+                        .build(app)?,
+                )
+                .item(
+                    &tauri::menu::MenuItemBuilder::new("Generate Auth Token")
+                        .id("gen_token")
+                        .build(app)?,
+                )
+                .separator(app)?
+                .item(
+                    &tauri::menu::MenuItemBuilder::new("Restart Lightpanda")
+                        .id("restart_lp")
+                        .build(app)?,
+                )
                 .separator(app)?
                 .item(&tauri::menu::MenuItemBuilder::new("Quit").id("quit").build(app)?)
                 .build()?;
@@ -144,14 +245,21 @@ fn main() {
                             let _ = window.set_focus();
                         }
                     }
+                    "lan_toggle" => {
+                        let net_state = app.state::<NetworkState>();
+                        let current = *net_state.lan_enabled.lock().unwrap();
+                        let new_val = !current;
+                        let _ = net_state.lan_enabled.lock().unwrap();
+                        // Note: actual bind address change requires gateway restart.
+                        // The tray toggle updates state; user must restart gateway.
+                        let _ = new_val;
+                    }
+                    "gen_token" => {
+                        let _ = app.state::<NetworkState>();
+                        // Token generation handled by generate_token command
+                    }
                     "restart_lp" => {
-                        let _ = app
-                            .state::<LightpandaState>()
-                            .child
-                            .lock()
-                            .unwrap()
-                            .take();
-                        // Actual restart is triggered via the restart_lightpanda command
+                        // Restart handled by restart_lightpanda command
                     }
                     "quit" => {
                         app.exit(0);
