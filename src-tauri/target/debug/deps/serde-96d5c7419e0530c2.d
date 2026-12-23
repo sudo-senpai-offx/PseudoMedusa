@@ -1,0 +1,14 @@
+/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/deps/serde-96d5c7419e0530c2.d: /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/serde-65bae5cc59cc2736/out/private.rs
+
+/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/deps/libserde-96d5c7419e0530c2.rlib: /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/serde-65bae5cc59cc2736/out/private.rs
+
+/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/deps/libserde-96d5c7419e0530c2.rmeta: /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/serde-65bae5cc59cc2736/out/private.rs
+
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs:
+/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/serde-65bae5cc59cc2736/out/private.rs:
+
+# env-dep:OUT_DIR=/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/serde-65bae5cc59cc2736/out

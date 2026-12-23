@@ -1,0 +1,9 @@
+/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/deps/dlopen2_derive-e05d2fab375cb0e5.d: /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/lib.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/api.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/common.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/multi_api.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/wrapper.rs
+
+/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/deps/libdlopen2_derive-e05d2fab375cb0e5.so: /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/lib.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/api.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/common.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/multi_api.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/wrapper.rs
+
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/lib.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/api.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/common.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/multi_api.rs:
+/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dlopen2_derive-0.4.3/src/wrapper.rs:

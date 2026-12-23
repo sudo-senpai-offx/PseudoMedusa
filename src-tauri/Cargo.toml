@@ -4,7 +4,7 @@ version = "0.3.0"
 edition = "2024"
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon", "shell", "window-event"] }
+tauri = { version = "2", features = ["tray-icon"] }
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
 tracing = "0.1"
@@ -17,6 +17,3 @@ pseudomedusa-gateway = { path = "../gateway" }
 opt-level = "z"
 lto = "thin"
 codegen-units = 1
-
-[lib]
-crate-type = ["cdylib", "rlib"]

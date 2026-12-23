@@ -79,6 +79,7 @@ async fn start_gateway_lan(
     }
 
     let token = net_state.token.lock().unwrap().clone();
+    let token_for_addr = token.clone();
     let handle_val = tokio::spawn(async move {
         let config = pseudomedusa_gateway::Config {
             max_cdp_contexts: 8,
@@ -93,7 +94,7 @@ async fn start_gateway_lan(
     });
     *handle = Some(handle_val);
 
-    let addr_str = if let Some(t) = &token {
+    let addr_str = if let Some(t) = &token_for_addr {
         format!("started (LAN/Tailscale, token: {t})")
     } else {
         "started (LAN/Tailscale, no token set)".into()
