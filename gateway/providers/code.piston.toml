@@ -1,0 +1,15 @@
+id = "code.piston-public"
+capability = "code.run"
+driver = "http"
+trust_tier = "incognito"
+
+# Piston: accountless multi-language code execution sandbox.
+# Public instance: https://emkc.org/api/
+base_urls = ["https://emkc.org/api/"]
+
+endpoints = { "code.run" = "/v2/piston/execute" }
+
+headers = { "Content-Type" = "application/json", "Accept" = "application/json" }
+timeout_ms = 30000
+ram_mb_estimate = 8
+client_first = false

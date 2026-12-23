@@ -1,0 +1,14 @@
+id = "burner.1secmail-public"
+capability = "burner.inbox"
+driver = "http"
+trust_tier = "incognito"
+
+# 1secmail — ephemeral inbox for Tier 1 auto-burner account provisioning.
+base_urls = ["https://www.1secmail.com/api/v1/"]
+
+endpoints = { "burner.inbox" = "?action=getMessages&login={login}&domain={domain}", "burner.inbox.list" = "?action=getDomainList" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (incognito)" }
+timeout_ms = 20000
+ram_mb_estimate = 2
+client_first = false

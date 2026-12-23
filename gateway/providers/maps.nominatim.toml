@@ -1,0 +1,16 @@
+id = "maps.nominatim-public"
+capability = "geocode.reverse"
+driver = "http"
+trust_tier = "incognito"
+
+# OpenStreetMap Nominatim — geocoding / reverse geocoding, accountless.
+# Respect the OSM tile usage policy: identify your app via User-Agent,
+# max 1 request/sec, no heavy bulk queries.
+base_urls = ["https://nominatim.openstreetmap.org/"]
+
+endpoints = { "geocode.reverse" = "/reverse?lat={lat}&lon={lon}&format=json", "geocode.forward" = "/search?q={q}&format=json" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (contact: admin@example.com)" }
+timeout_ms = 20000
+ram_mb_estimate = 2
+client_first = false

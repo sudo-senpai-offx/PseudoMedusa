@@ -1,0 +1,15 @@
+id = "maps.osrm-public"
+capability = "route.driving"
+driver = "http"
+trust_tier = "incognito"
+
+# OpenStreetMap OSRM — turn-by-turn routing, accountless.
+# Public demo server: https://router.project-osrm.org/
+base_urls = ["https://router.project-osrm.org/"]
+
+endpoints = { "route.driving" = "/route/v1/diving/{lon1},{lat1};{lon2},{lat2}?overview=false" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (incognito)" }
+timeout_ms = 20000
+ram_mb_estimate = 2
+client_first = false

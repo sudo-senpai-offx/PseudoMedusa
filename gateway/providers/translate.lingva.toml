@@ -1,0 +1,18 @@
+id = "translate.lingva-public"
+capability = "translate.text"
+driver = "http"
+trust_tier = "incognito"
+
+# Lingva Translate public instances — LibreTranslate frontend, no API key.
+# Community-run; rotate among mirrors with circuit breaker.
+base_urls = [
+  "https://lingva.ml/",
+  "https://lingva.translate.tidal.wtf/",
+]
+
+endpoints = { "translate.text" = "/api/v1/{from}/{to}/{text}" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (incognito)" }
+timeout_ms = 20000
+ram_mb_estimate = 4
+client_first = false

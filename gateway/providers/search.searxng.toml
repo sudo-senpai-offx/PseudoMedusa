@@ -1,0 +1,23 @@
+id = "search.searxng-public"
+capability = "search.web"
+driver = "http"
+trust_tier = "incognito"
+
+# Mirror pool: router rotates among healthy instances. Populate from
+# https://searx.space/data/instances.json (instances with timing.search.success > 0).
+# Seeded with verified A+ TLS nodes that passed the 80% success / <1.5s median
+# filter; the live hydrator merges additional mirrors every 3 hours.
+base_urls = [
+  "https://shrt.win/",
+  "https://utilibre.org/",
+  "https://rowie.at/",
+  "https://deggo.fyi/",
+  "https://zina.dev/",
+]
+
+endpoints = { "search.web" = "/search?q={q}&format=json" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (incognito)" }
+timeout_ms = 20000
+ram_mb_estimate = 2
+client_first = false

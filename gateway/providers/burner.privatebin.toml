@@ -1,0 +1,16 @@
+id = "burner.privatebin-public"
+capability = "burner.paste"
+driver = "http"
+trust_tier = "incognito"
+
+# PrivateBin — zero-knowledge encrypted paste. Server never sees plaintext;
+# the decryption key is in the URL fragment.
+# Public instances: https://privatebin.info/
+base_urls = ["https://pastebin.com/"]  # replace with a real PrivateBin instance
+
+endpoints = { "burner.paste" = "/" }
+
+headers = { "Content-Type" = "application/json", "Accept" = "application/json" }
+timeout_ms = 20000
+ram_mb_estimate = 4
+client_first = false

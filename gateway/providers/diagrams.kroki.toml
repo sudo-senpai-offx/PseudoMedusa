@@ -1,0 +1,14 @@
+id = "diagrams.kroki"
+capability = "diagram.render"
+driver = "http"
+trust_tier = "incognito"
+
+# Kroki: Mermaid / PlantUML / Graphviz / D2 -> SVG/PNG, no account.
+base_urls = ["https://kroki.io/"]
+
+endpoints = { "diagram.render" = "{type}/{format}" }
+
+headers = { "Content-Type" = "text/plain", "Accept" = "image/svg+xml, image/png, */*" }
+timeout_ms = 30000
+ram_mb_estimate = 4
+client_first = false

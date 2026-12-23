@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PseudoMedusa — One head. Many stateless snakes.</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0;
+         background: #0b0c10; color: #c5c6c7; }
+  header { padding: 1.25rem 1rem; border-bottom: 1px solid #1f2833;
+           background: #121217; position: sticky; top: 0; z-index: 10; }
+  h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.06em; color: #66fcf1; }
+  p.sub { margin: 0.2rem 0 0; font-size: 0.8rem; color: #888; }
+  main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+  .card { background: #121217; border: 1px solid #1f2833; border-radius: 10px;
+          padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .card h2 { margin: 0 0 0.75rem; font-size: 0.9rem; color: #66fcf1;
+             text-transform: uppercase; letter-spacing: 0.08em; display: flex;
+             align-items: center; gap: 0.5rem; }
+  .caps { display: grid; gap: 0.6rem; }
+  .tool { background: #1f2833; border-radius: 8px; padding: 0.75rem 1rem;
+          display: flex; flex-direction: column; gap: 0.5rem; }
+  .tool-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .tool b { color: #66fcf1; font-size: 0.95rem; }
+  .badge { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+           padding: 0.12rem 0.5rem; border-radius: 4px; border: 1px solid; }
+  .badge.ok { color: #45a29e; border-color: #45a29e; background: rgba(69,162,158,0.1); }
+  .badge.cool { color: #e9c46a; border-color: #e9c46a; background: rgba(233,196,106,0.1); }
+  .badge.down { color: #ff6b6b; border-color: #ff6b6b; background: rgba(255,107,107,0.1); }
+  .badge.wasm { color: #ff79c6; border-color: #ff79c6; background: rgba(255,121,198,0.1); }
+  .tier { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em;
+          color: #888; }
+  .driver { font-size: 0.65rem; font-family: monospace; color: #9a9da0; }
+  .meta { font-size: 0.78rem; color: #888; margin-top: 0.2rem; }
+  .meta b { color: #c5c6c7; }
+  a.btn { color: #66fcf1; text-decoration: none; font-size: 0.85rem; }
+  a.btn:hover { text-decoration: underline; }
+  .form-card { margin-top: 0.75rem; padding: 0.75rem; background: #18181d;
+               border: 1px dashed #393e46; border-radius: 6px; display: none; }
+  .form-card.open { display: block; }
+  .form-card label { display: block; font-size: 0.8rem; color: #888; margin-bottom: 0.3rem; }
+  .form-card input, .form-card textarea { width: 100%; background: #0f0f13;
+              border: 1px solid #393e46; border-radius: 4px; padding: 0.5rem;
+              color: #c5c6c7; font-size: 0.85rem; margin-bottom: 0.5rem;
+              font-family: inherit; }
+  .form-card button { background: #66fcf1; color: #0b0c10; border: none;
+              border-radius: 4px; padding: 0.5rem 1rem; font-weight: 700;
+              cursor: pointer; font-size: 0.85rem; }
+  .form-card button:hover { background: #88fcf1; }
+  .result { margin-top: 0.6rem; font-size: 0.8rem; color: #888;
+            background: #0f0f13; border: 1px solid #393e46; border-radius: 4px;
+            padding: 0.6rem; white-space: pre-wrap; word-break: break-all;
+            max-height: 300px; overflow: auto; }
+  .result.ok { color: #45a29e; border-color: #45a29e; }
+  .result.err { color: #ff6b6b; border-color: #ff6b6b; }
+  .toggle { color: #66fcf1; text-decoration: none; font-size: 0.8rem;
+            cursor: pointer; }
+  .toggle:hover { text-decoration: underline; }
+  .note { background: #1f2833; border-left: 3px solid #45a29e; padding: 0.75rem 1rem;
+          margin-top: 1rem; border-radius: 0 8px 8px 0; font-size: 0.82rem; }
+  .loading { color: #888; font-size: 0.9rem; text-align: center; padding: 2rem; }
+  code { background: #1f2833; padding: 0.1rem 0.4rem; border-radius: 4px;
+         font-size: 0.85rem; color: #ff79c6; }
+  footer { padding: 2rem 1rem; font-size: 0.75rem; color: #666;
+           border-top: 1px solid #1f2833; }
+  .grid-hint { font-size: 0.72rem; color: #666; margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PseudoMedusa</h1>
+  <p class="sub">Unified router for accountless, free, open-source web tools &nbsp;·&nbsp;
+  Rust gateway + Lightpanda CDP + client WASM &nbsp;·&nbsp; Built for 3 GB RAM / SDM439</p>
+</header>
+<main>
+  <div class="card">
+    <h2>📦 Storefront</h2>
+    <p class="meta">One entrypoint: <code>POST /run/{capability}</code>. Tier 0 = accountless/incognito by default.
+    Tool cards render live from <code>GET /manifests</code> with circuit-breaker health.</p>
+    <div id="app" class="loading">Loading provider manifests…</div>
+  </div>
+
+  <div class="note">
+    <strong>SDM439 note:</strong> heavy media/PDF work runs via native Termux binaries (ffmpeg, qpdf, vips, pandoc) —
+    see <code>scripts/</code>. Browser WASM tabs get Android-LMK-killed above ~50 MB on 3 GB RAM; native CLI stays under ~150 MB RSS.
+    Client-WASM tools (Squoosh, Excalidraw, CyberChef) run in your tab — $0 gateway RAM.
+  </div>
+</main>
+<footer>
+  PseudoMedusa · MIT (intended) · <a class="btn" style="color:#66fcf1">docs/SPEC.md</a> ·
+  <a class="btn" style="color:#66fcf1">docs/RESEARCH.md</a> ·
+  <a class="btn" style="color:#66fcf1">gateway/providers</a>
+</footer>
+
+<script type="module">
+  const BASE = window.location.origin;
+  const app = document.getElementById("app");
+
+  async function fetchJson(path) {
+    const res = await fetch(`${BASE}${path}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function badgeFor(p) {
+    if (p.driver === "wasm") return `<span class="badge wasm">client-wasm</span>`;
+    if (p.banned) return `<span class="badge cool">cooldown</span>`;
+    return `<span class="badge ok">healthy</span>`;
+  }
+
+  function trustChip(p) {
+    const t = p.trust_tier || "incognito";
+    return `<span class="tier">${t}</span>`;
+  }
+
+  function driverChip(p) {
+    return `<span class="driver">${p.driver}</span>`;
+  }
+
+  async function runCap(cap, inputEl, resultEl, toggleEl) {
+    const input = {};
+    const q = inputEl.value.trim();
+    if (q) input.q = q;
+    const u = inputEl.dataset.urlField;
+    if (u && q) input[u] = q;
+
+    resultEl.textContent = "running…";
+    resultEl.className = "result";
+    try {
+      const res = await fetch(`${BASE}/run/${encodeURIComponent(cap)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json",
+                   "X-Medusa-Incognito": "1" },
+        body: JSON.stringify(input),
+      });
+      const ct = res.headers.get("content-type") || "";
+      let body;
+      if (ct.includes("application/json")) body = await res.json();
+      else body = await res.text();
+      resultEl.textContent = typeof body === "string" ? body : JSON.stringify(body, null, 2);
+      resultEl.className = "result " + (res.ok ? "ok" : "err");
+    } catch (e) {
+      resultEl.textContent = String(e);
+      resultEl.className = "result err";
+    }
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  async function render() {
+    try {
+      const data = await fetchJson("/manifests");
+      const providers = data.providers || [];
+      // group by capability
+      const byCap = new Map();
+      for (const p of providers) {
+        if (!byCap.has(p.capability)) byCap.set(p.capability, []);
+        byCap.get(p.capability).push(p);
+      }
+
+      let html = `<div class="caps">`;
+      for (const [cap, plist] of byCap) {
+        const p0 = plist[0];
+        const clientWasm = plist.some(p => p.driver === "wasm");
+        const hasHttp = plist.some(p => p.driver === "http");
+        const anyHealthy = plist.some(p => !p.banned && p.driver !== "wasm");
+
+        html += `<div class="tool">
+          <div class="tool-head">
+            <b>${esc(cap)}</b>
+            ${badgeFor(p0)} ${driverChip(p0)} ${trustChip(p0)}
+          </div>
+          <div class="meta">
+            <b>${plist.length}</b> provider${plist.length > 1 ? "s" : ""} ·
+            ${clientWasm ? "client-wasm available · " : ""}
+            ${hasHttp ? "http proxy · " : ""}
+            ${!anyHealthy ? "no healthy upstream" : ""}
+          </div>`;
+
+        if (clientWasm) {
+          html += `<div class="meta grid-hint">
+            💡 Client-WASM tool — runs in your tab ($0 server RAM). <a class="toggle" href="#" onclick="return false">open sandbox</a>
+          </div>`;
+        }
+
+        if (hasHttp || clientWasm) {
+          html += `<div class="form-card" id="form-${esc(cap).replace(/\W/g,"_")}">
+            <label>Test <code>${esc(cap)}</code> (POST /run/${esc(cap)})</label>
+            <input type="text" placeholder="query / url / input text" />
+            <button>Run</button>
+            <div class="result" id="res-${esc(cap).replace(/\W/g,"_")}"></div>
+          </div>`;
+        }
+        html += `</div>`;
+      }
+      html += `</div>`;
+      app.innerHTML = html;
+
+      // wire up form buttons
+      byCap.forEach((plist, cap) => {
+        const id = cap.replace(/\W/g, "_");
+        const form = document.getElementById(`form-${id}`);
+        if (!form) return;
+        const btn = form.querySelector("button");
+        const input = form.querySelector("input");
+        const res = document.getElementById(`res-${id}`);
+        btn.addEventListener("click", () => runCap(cap, input, res));
+      });
+
+    } catch (e) {
+      app.innerHTML = `<div class="loading">Error loading manifests: ${esc(String(e))}</div>`;
+    }
+  }
+
+  render();
+  setInterval(render, 15000); // refresh health every 15s
+</script>
+</body>
+</html>
