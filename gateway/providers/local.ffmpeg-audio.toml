@@ -1,0 +1,20 @@
+# Local PC binary execution — ffmpeg audio extraction via CLI driver.
+# Requires ffmpeg on PATH. The gateway writes the uploaded file to a temp
+# input path, runs ffmpeg, and streams the output MP3 back.
+id = "local.ffmpeg-audio"
+capability = "media.extract_audio"
+driver = "cli"
+trust_tier = "local"
+
+command = "ffmpeg"
+args = [
+  "-y", "-hide_banner", "-loglevel", "error",
+  "-i", "{{input.file}}",
+  "-vn", "-acodec", "libmp3lame", "-q:a", "2",
+  "{{output.file}}"
+]
+
+output_extension = "mp3"
+timeout_ms = 120000
+ram_mb_estimate = 120
+client_first = false

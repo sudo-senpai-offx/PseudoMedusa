@@ -21,6 +21,7 @@ use tokio::sync::{Mutex, Semaphore};
 use tracing::info;
 
 mod cdp;
+mod cli;
 pub mod hydrator;
 
 // Embed the zero-build storefront at compile time (no filesystem access at runtime).
@@ -33,6 +34,7 @@ const INDEX_HTML: &str = include_str!("../../web/index.html");
 #[derive(Clone, Debug)]
 pub struct Config {
     pub max_cdp_contexts: usize,
+    pub max_cli_jobs: usize,
     pub default_timeout_secs: u64,
     pub cdp_endpoint: String,
     pub ban_ttl_secs: u64,
@@ -42,6 +44,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             max_cdp_contexts: 3, // SDM439 / 3 GB RAM guardrail
+            max_cli_jobs: 8, // PC-first: higher concurrency for local CLI binaries
             default_timeout_secs: 30,
             cdp_endpoint: "ws://127.0.0.1:9222".to_string(),
             ban_ttl_secs: 600, // 10 minutes
@@ -72,6 +75,17 @@ pub struct ProviderManifest {
     /// Declarative CDP recipe (cdp driver only).
     #[serde(default)]
     pub cdp_recipe: Option<CdpRecipe>,
+    /// Executable command (cli driver only).
+    #[serde(default)]
+    pub command: Option<String>,
+    /// Command-line args (cli driver only). Supports {{input.field}} and
+    /// {{input.file}} / {{output.file}} placeholders.
+    #[serde(default)]
+    pub args: Vec<String>,
+    /// Output file extension (cli driver only), e.g. "mp3", "pdf", "wav".
+    /// Used so the CLI tool can determine the output format.
+    #[serde(default)]
+    pub output_extension: Option<String>,
     #[serde(default)]
     pub headers: HashMap<String, String>,
     #[serde(default = "default_timeout")]
@@ -290,12 +304,14 @@ pub struct Router {
     pub config: Config,
     pub registry: Registry,
     pub cdp_semaphore: Arc<Semaphore>,
+    pub cli_driver: Arc<cli::CliDriver>,
 }
 
 impl Router {
     pub fn new(config: Config) -> Self {
         Self {
             cdp_semaphore: Arc::new(Semaphore::new(config.max_cdp_contexts)),
+            cli_driver: Arc::new(cli::CliDriver::new(config.max_cli_jobs)),
             registry: Registry::new(),
             config,
         }
@@ -499,16 +515,42 @@ pub async fn drive_cdp(
 }
 
 pub async fn drive_cli(
-    _manifest: &ProviderManifest,
-    _capability: &str,
-    _args: Vec<String>,
-    _input: Option<Bytes>,
+    driver: &cli::CliDriver,
+    manifest: &ProviderManifest,
+    body: &Bytes,
 ) -> DriverOutcome {
-    // STUB (M5): spawn native Termux binary (ffmpeg/qpdf/vips/pandoc) with piped IO.
-    DriverOutcome::Json(
-        StatusCode::NOT_IMPLEMENTED,
-        json!({"error": "cli driver not yet implemented", "hint": "M5 milestone"}),
-    )
+    let command = match &manifest.command {
+        Some(c) => c.clone(),
+        None => {
+            return DriverOutcome::Json(
+                StatusCode::BAD_REQUEST,
+                json!({"error": "cli_driver_missing_command"}),
+            )
+        }
+    };
+
+    let cli_manifest = cli::CliManifest {
+        id: manifest.id.clone(),
+        capability: manifest.capability.clone(),
+        command,
+        args: manifest.args.clone(),
+        output_extension: manifest.output_extension.clone(),
+        timeout_ms: manifest.timeout_ms,
+        ram_mb_estimate: manifest.ram_mb_estimate,
+        trust_tier: manifest.trust_tier.clone(),
+    };
+
+    // Write raw body bytes as the input file for the CLI tool
+    match driver.run_manifest(&cli_manifest, body).await {
+        Ok((_status, output)) => DriverOutcome::Json(
+            StatusCode::OK,
+            json!(String::from_utf8_lossy(&output).to_string()),
+        ),
+        Err(e) => DriverOutcome::Json(
+            StatusCode::BAD_GATEWAY,
+            json!({"error": "cli_error", "detail": e.to_string()}),
+        ),
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -541,7 +583,7 @@ pub async fn run(
             let input: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
             drive_cdp(&router, &manifest, &capability, &input).await
         }
-        "cli" => drive_cli(&manifest, &capability, Vec::new(), Some(body)).await,
+        "cli" => drive_cli(&router.cli_driver, &manifest, &body).await,
         "wasm" => DriverOutcome::ClientFirst(manifest.clone()),
         other => DriverOutcome::Json(
             StatusCode::BAD_REQUEST,

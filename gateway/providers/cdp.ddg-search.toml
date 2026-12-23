@@ -1,0 +1,23 @@
+# Lightpanda CDP — DuckDuckGo HTML search inside an ephemeral incognito context.
+# Self-reliant search fallback: submits q to https://duckduckgo.com/html and
+# extracts .result-link + .result-snippet DOM nodes. No API key, no rate limits
+# from public SearXNG mirrors.
+id = "search.ddg-cdp"
+capability = "search.web"
+driver = "cdp"
+trust_tier = "incognito"
+
+endpoint = "ws://127.0.0.1:9222"
+target_url = "https://duckduckgo.com/html/"
+timeout_ms = 30000
+ram_mb_estimate = 60
+client_first = false
+
+[cdp_recipe]
+steps = [
+  { action = "wait_selector", selector = "#search_form_input_homepage" },
+  { action = "fill", selector = "#search_form_input_homepage", value = "{{input.q}}" },
+  { action = "click", selector = "#search_button_homepage" },
+  { action = "wait_selector", selector = ".result-link" },
+  { action = "extract_text", selector = ".result-link" }
+]

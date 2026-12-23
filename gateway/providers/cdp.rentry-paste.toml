@@ -1,0 +1,21 @@
+# Lightpanda CDP — Rentry.co accountless markdown paste inside ephemeral context.
+# Automates form fill + submit on rentry.co and returns the generated URL.
+id = "paste.rentry-cdp"
+capability = "burner.paste"
+driver = "cdp"
+trust_tier = "incognito"
+
+endpoint = "ws://127.0.0.1:9222"
+target_url = "https://rentry.co/"
+timeout_ms = 30000
+ram_mb_estimate = 60
+client_first = false
+
+[cdp_recipe]
+steps = [
+  { action = "wait_selector", selector = "#content" },
+  { action = "fill", selector = "#content", value = "{{input.content}}" },
+  { action = "click", selector = "button[type='submit']" },
+  { action = "wait_selector", selector = "input[readonly]" },
+  { action = "extract_text", selector = "input[readonly]" }
+]

@@ -1,0 +1,17 @@
+# Local PC binary execution — pandoc universal document conversion via CLI driver.
+# Converts Markdown, DOCX, HTML, EPUB, LaTeX, and more — all offline, no API key.
+id = "local.pandoc-convert"
+capability = "doc.convert"
+driver = "cli"
+trust_tier = "local"
+
+command = "pandoc"
+args = [
+  "{{input.file}}",
+  "-o", "{{output.file}}"
+]
+
+output_extension = "pdf"
+timeout_ms = 60000
+ram_mb_estimate = 80
+client_first = false

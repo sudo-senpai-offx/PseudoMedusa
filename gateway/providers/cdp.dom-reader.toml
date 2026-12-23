@@ -1,0 +1,20 @@
+# Lightpanda CDP — JS-rendered DOM text extractor inside ephemeral context.
+# Loads any URL, blocks images/CSS/fonts via Fetch.failRequest (already done in
+# cdp.rs), waits for main content selectors, and dumps clean DOM text.
+# Fallback when r.jina.ai hits its 20 RPM anonymous cap.
+id = "web.dom-extract"
+capability = "web2md"
+driver = "cdp"
+trust_tier = "incognito"
+
+endpoint = "ws://127.0.0.1:9222"
+target_url = "{{input.url}}"
+timeout_ms = 60000
+ram_mb_estimate = 80
+client_first = false
+
+[cdp_recipe]
+steps = [
+  { action = "wait_selector", selector = "body" },
+  { action = "extract_text", selector = "body" }
+]

@@ -1,0 +1,18 @@
+# Local PC binary execution — yt-dlp audio/video extraction via CLI driver.
+# Prioritized ahead of public Cobalt instances when running on your Garuda PC.
+id = "local.yt-dlp-audio"
+capability = "media.extract_audio"
+driver = "cli"
+trust_tier = "local"
+
+command = "yt-dlp"
+args = [
+  "--no-warnings", "--no-playlist", "-f", "bestaudio/best",
+  "-o", "{{output.file}}",
+  "{{input.url}}"
+]
+
+output_extension = "m4a"
+timeout_ms = 180000
+ram_mb_estimate = 150
+client_first = false

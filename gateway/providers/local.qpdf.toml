@@ -1,0 +1,20 @@
+# Local PC binary execution — qpdf PDF surgery via CLI driver.
+# Linearizes, decrypts, splits, merges, and repairs PDFs natively in milliseconds.
+id = "local.qpdf-split"
+capability = "pdf.split"
+driver = "cli"
+trust_tier = "local"
+
+command = "qpdf"
+args = [
+  "--empty", "--pages",
+  "{{input.file}}",
+  "1-z",
+  "--",
+  "{{output.file}}"
+]
+
+output_extension = "pdf"
+timeout_ms = 60000
+ram_mb_estimate = 40
+client_first = false

@@ -1,4 +1,5 @@
 /target
+gateway/target/
 /Cargo.lock
 **/*.rs.bak
 .vscode/

@@ -1,0 +1,21 @@
+# Local PC binary execution — ImageMagick / vips image optimization via CLI driver.
+# Converts/compresses PNG/JPG/WebP/AVIF locally — no browser tab, no uploads.
+id = "local.magick-optimize"
+capability = "image.optimize"
+driver = "cli"
+trust_tier = "local"
+
+command = "magick"
+args = [
+  "{{input.file}}",
+  "-strip",
+  "-auto-orient",
+  "-resize", "1600x1600>",
+  "-quality", "82",
+  "{{output.file}}"
+]
+
+output_extension = "webp"
+timeout_ms = 60000
+ram_mb_estimate = 60
+client_first = false

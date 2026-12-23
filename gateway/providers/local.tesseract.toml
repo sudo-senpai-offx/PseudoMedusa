@@ -1,0 +1,19 @@
+# Local PC binary execution — tesseract OCR via CLI driver.
+# Extracts text from screenshots and images (OCR), fully offline.
+id = "local.tesseract-ocr"
+capability = "ocr.extract"
+driver = "cli"
+trust_tier = "local"
+
+command = "tesseract"
+args = [
+  "{{input.file}}",
+  "stdout",
+  "--oem", "1",
+  "-l", "eng"
+]
+
+output_extension = "txt"
+timeout_ms = 120000
+ram_mb_estimate = 100
+client_first = false

@@ -18,7 +18,11 @@ async fn main() {
         max_cdp_contexts: std::env::var("PSEUDOMEDUSA_MAX_CDP")
             .ok()
             .and_then(|v| v.parse().ok())
-            .unwrap_or(3), // SDM439 / 3 GB RAM guardrail
+            .unwrap_or(8), // PC-first: higher CDP concurrency on desktop
+        max_cli_jobs: std::env::var("PSEUDOMEDUSA_MAX_CLI")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(16), // PC-first: parallel local CLI jobs
         ..Default::default()
     };
     let router = Arc::new(Router::new(config));
