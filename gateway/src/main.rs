@@ -20,6 +20,7 @@ async fn main() {
             .ok()
             .and_then(|v| v.parse().ok())
             .unwrap_or(16), // PC-first: parallel local CLI jobs
+        auth_token: std::env::var("PSEUDOMEDUSA_AUTH_TOKEN").ok(),
         ..Default::default()
     };
 

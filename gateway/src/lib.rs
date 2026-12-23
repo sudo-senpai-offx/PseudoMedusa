@@ -14,12 +14,15 @@ use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
+use std::fs as std_fs;
+use std::io::Write as _;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::fs;
 use tokio::sync::{Mutex, Semaphore};
 use tracing::{info, warn};
+use uuid::Uuid;
 
 mod cdp;
 mod cli;
@@ -582,10 +585,33 @@ pub async fn drive_cli(
 
     // Write raw body bytes as the input file for the CLI tool
     match driver.run_manifest(&cli_manifest, body).await {
-        Ok((_status, output)) => DriverOutcome::Json(
-            StatusCode::OK,
-            json!(String::from_utf8_lossy(&output).to_string()),
-        ),
+        Ok((_status, output)) => {
+            // Binary-safe: write output to a temp file and return the path,
+            // so binary data (MP3, PDF, PNG) is never corrupted as UTF-8 text.
+            let tmp_dir = std::env::temp_dir().join("pseudomedusa/cli");
+            let _ = std_fs::create_dir_all(&tmp_dir);
+            let uid = Uuid::new_v4();
+            let ext = manifest
+                .output_extension
+                .as_deref()
+                .unwrap_or("bin");
+            let file_path = tmp_dir.join(format!("{uid}.{ext}"));
+            match std_fs::File::create(&file_path) {
+                Ok(mut f) => {
+                    let _ = f.write_all(&output);
+                }
+                Err(e) => {
+                    return DriverOutcome::Json(
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        json!({"error": "cli_write_failed", "detail": e.to_string()}),
+                    )
+                }
+            }
+            DriverOutcome::Json(
+                StatusCode::OK,
+                json!({ "type": "file", "path": file_path.to_string_lossy() }),
+            )
+        }
         Err(e) => DriverOutcome::Json(
             StatusCode::BAD_GATEWAY,
             json!({"error": "cli_error", "detail": e.to_string()}),
@@ -761,6 +787,7 @@ pub async fn probe(
 
             let client = reqwest::Client::builder()
                 .timeout(Duration::from_millis(manifest.timeout_ms))
+                .redirect(reqwest::redirect::Policy::default())
                 .build()
                 .unwrap_or(reqwest::Client::new());
 

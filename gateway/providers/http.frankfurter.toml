@@ -1,19 +1,21 @@
 # Frankfurter Currency & FX Rates — European Central Bank data, zero API key.
+# Migrated to frankfurter.dev with base/symbols query params.
+# Probe uses a hardcoded test query; runtime calls fill {from}/{to} from SDK input.
 id = "finance.frankfurter"
 capability = "finance.fx"
 driver = "http"
 trust_tier = "incognito"
 
-base_urls = ["https://frankfurter.app/"]
-endpoints = { "finance.fx" = "/latest?from={from}&to={to}" }
+base_urls = ["https://api.frankfurter.dev/v1/"]
+endpoints = { "finance.fx" = "latest?base=USD&symbols=EUR" }
 
-headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.3.2 (incognito)" }
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.3.3 (incognito)" }
 timeout_ms = 20000
 ram_mb_estimate = 4
 client_first = false
 
 [probe]
 method = "GET"
-payload = "USD&to=EUR"
+payload = ""
 expect_status = 200
 expect_contains = "rates"

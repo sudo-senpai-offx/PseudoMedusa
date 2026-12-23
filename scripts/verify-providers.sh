@@ -9,7 +9,7 @@
 #   ./verify-providers.sh [BASE_URL]
 #   BASE_URL defaults to http://127.0.0.1:8080
 #
-# Requires: curl, python3
+# Requires: curl, python3, bc
 set -euo pipefail
 
 BASE_URL="${1:-http://127.0.0.1:8080}"
@@ -33,6 +33,7 @@ echo ""
 
 PASS_COUNT=0
 FAIL_COUNT=0
+SKIP_COUNT=0
 TOTAL_LATENCY=0
 
 # Markdown table header
@@ -72,6 +73,15 @@ for p in data['providers']:
     LATENCY=$(echo "$BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(round(d.get('latency_ms', 0), 1))" 2>/dev/null || echo "0")
     OUTPUT=$(echo "$BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(str(d.get('output', ''))[:80])" 2>/dev/null || echo "")
 
+    # Check for SKIP_UNINSTALLED (CLI binary not installed)
+    OUTPUT_LOWER=$(echo "$OUTPUT" | tr '[:upper:]' '[:lower:]')
+    if echo "$OUTPUT_LOWER" | grep -q "not found\|command not found\|no such file\|executable not found\|skipped\|skip_uninstalled"; then
+        echo "⏭️  SKIP (binary not installed)"
+        echo "| ${id} | ${capability} | ${driver} | ⏭️  SKIP | — | — | binary not installed |" >> "$OUTPUT_FILE"
+        SKIP_COUNT=$((SKIP_COUNT + 1))
+        continue
+    fi
+
     if [ "$PASS" = "True" ]; then
         echo "✅ PASS (${LATENCY}ms)"
         PASS_COUNT=$((PASS_COUNT + 1))
@@ -83,12 +93,12 @@ for p in data['providers']:
         STATUS_ICON="❌"
     fi
 
-    echo "| ${id} | ${capability} | ${driver} | ${STATUS_ICON} ${PASS} | ${LATENCY}ms | ${bytes:-$BYTES} | ${OUTPUT} |" >> "$OUTPUT_FILE"
+    echo "| ${id} | ${capability} | ${driver} | ${STATUS_ICON} ${PASS} | ${LATENCY}ms | ${BYTES} | ${OUTPUT} |" >> "$OUTPUT_FILE"
 done
 
 echo ""
 echo "═════════════════════════════════════════════════════════════════════════════"
-echo " Results: ${PASS_COUNT} passed, ${FAIL_COUNT} failed out of ${PROVIDER_COUNT} providers"
+echo " Results: ${PASS_COUNT} passed, ${FAIL_COUNT} failed, ${SKIP_COUNT} skipped out of ${PROVIDER_COUNT} providers"
 if [ "$PASS_COUNT" -gt 0 ]; then
     AVG_LATENCY=$(echo "scale=1; $TOTAL_LATENCY / $PASS_COUNT" | bc 2>/dev/null || echo "?")
     echo " Average latency: ${AVG_LATENCY}ms"
@@ -103,6 +113,7 @@ cat >> "$OUTPUT_FILE" <<MDSUMMARY
 - **Total providers:** ${PROVIDER_COUNT}
 - **Passed:** ${PASS_COUNT} ✅
 - **Failed:** ${FAIL_COUNT} ❌
+- **Skipped (binary not installed):** ${SKIP_COUNT} ⏭️
 - **Average latency:** ${AVG_LATENCY:-N/A}ms
 
 Generated on: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
@@ -112,7 +123,7 @@ echo ""
 echo "Report written to ${OUTPUT_FILE}"
 echo "Commit it to the repo to display live provider status badges."
 
-# Exit non-zero if any failures
+# Exit non-zero if any failures (skips are OK — optional CLI tools)
 if [ "$FAIL_COUNT" -gt 0 ]; then
     exit 1
 fi

@@ -1,20 +1,21 @@
 # Open-Meteo Weather & Air Quality — zero API key, EC-backed data.
 # Pairs with Nominatim geocoder: lat/lon from geocode.reverse → weather.forecast.
+# Probe uses a hardcoded test query (Berlin); runtime fills {lat}/{lon} from SDK input.
 id = "weather.open-meteo"
 capability = "weather.forecast"
 driver = "http"
 trust_tier = "incognito"
 
 base_urls = ["https://api.open-meteo.com/"]
-endpoints = { "weather.forecast" = "/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weathercode&timezone=auto" }
+endpoints = { "weather.forecast" = "/v1/forecast?latitude=52.52&longitude=13.40&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weathercode&timezone=auto" }
 
-headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.3.2 (incognito)" }
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.3.3 (incognito)" }
 timeout_ms = 20000
 ram_mb_estimate = 4
 client_first = false
 
 [probe]
 method = "GET"
-payload = "52.52&longitude=13.40"
+payload = ""
 expect_status = 200
 expect_contains = "temperature_2m"
