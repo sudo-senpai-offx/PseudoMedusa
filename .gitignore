@@ -1,5 +1,6 @@
 /target
 gateway/target/
+src-tauri/target/
 /Cargo.lock
 **/*.rs.bak
 .vscode/

@@ -1,8 +1,0 @@
-/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/target-lexicon-1c49aa2ffc3c198f/build_script_build-1c49aa2ffc3c198f.d: /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/build.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/data_model.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/triple.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/targets.rs
-
-/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/target-lexicon-1c49aa2ffc3c198f/build_script_build-1c49aa2ffc3c198f: /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/build.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/data_model.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/triple.rs /home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/targets.rs
-
-/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/build.rs:
-/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/data_model.rs:
-/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/triple.rs:
-/home/dev-sudo-senpai/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/target-lexicon-0.13.5/src/targets.rs:

@@ -1,1 +1,0 @@
-cargo:rustc-env=MIME_TYPES_GENERATED_PATH=/home/dev-sudo-senpai/PseudoMedusa/src-tauri/target/debug/build/mime_guess-1712b279b918ae67/out/mime_types_generated.rs
