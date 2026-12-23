@@ -1,0 +1,44 @@
+# Maintainer: dev-sudo-senpai <dev-sudo-senpai@example.com>
+pkgname=pseudomedusa
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="PseudoMedusa — unified router for accountless, free, open-source web tools (Rust + Tauri v2 desktop)"
+arch=('x86_64')
+url="https://github.com/sudo-senpai-offx/PseudoMedusa"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'libappindicator-gtk3')
+makedepends=('rust' 'cargo')
+optdepends=(
+  'ffmpeg: audio/video transcoding via local CLI driver'
+  'yt-dlp: media extraction via local CLI driver'
+  'pandoc: document conversion via local CLI driver'
+  'qpdf: PDF surgery via local CLI driver'
+  'tesseract: OCR via local CLI driver'
+  'imagemagick: image optimization via local CLI driver'
+  'lightpanda: headless browser for CDP-driven web UI tools'
+)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/sudo-senpai-offx/PseudoMedusa/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  # Build the desktop app (Tauri v2 + embedded gateway)
+  cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  # Install binary
+  install -Dm755 "src-tauri/target/release/pseudomedusa-desktop" \
+    "$pkgdir/usr/bin/pseudomedusa"
+
+  # Install .desktop launcher
+  install -Dm644 "packaging/arch/pseudomedusa.desktop" \
+    "$pkgdir/usr/share/applications/pseudomedusa.desktop"
+
+  # Install icon
+  install -Dm644 "src-tauri/icon.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/pseudomedusa.svg"
+}

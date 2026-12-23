@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=PseudoMedusa
+GenericName=Web Tools Router
+Comment=Unified router for accountless, free, open-source web tools
+Exec=pseudomedusa %F
+Icon=pseudomedusa
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;Utility;
+Keywords=web;tools;proxy;router;accountless;privacy;
+StartupNotify=true
+MimeType=text/html;application/pdf;image/png;image/jpeg;video/mp4;audio/mpeg;

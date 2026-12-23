@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::fs;
 use tokio::sync::{Mutex, Semaphore};
-use tracing::info;
+use tracing::{info, warn};
 
 mod cdp;
 mod cli;
@@ -684,6 +684,37 @@ pub fn app(router: Arc<Router>) -> axum::Router {
         .route("/manifests", axum::routing::get(list_manifests))
         .route("/metrics", axum::routing::get(metrics))
         .with_state(router)
+}
+
+/// Spawn the PseudoMedusa gateway as an embeddable service.
+/// Used both by the standalone binary and by the Tauri desktop wrapper.
+/// Returns when the server stops.
+pub async fn serve(
+    config: Config,
+    addr: std::net::SocketAddr,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let router = Arc::new(Router::new(config));
+
+    let manifests_dir = std::env::var("PSEUDOMEDUSA_MANIFESTS")
+        .unwrap_or_else(|_| "gateway/providers".to_string());
+    match router.load_manifests(manifests_dir.into()).await {
+        Ok(n) => info!(count = n, "manifests loaded"),
+        Err(e) => warn!(%e, "failed to load manifests"),
+    }
+
+    // Start live mirror hydrator (searx.space every 3 hours)
+    let hydrator = hydrator::Hydrator::new();
+    let router_hydra = router.clone();
+    tokio::spawn(async move {
+        hydrator.run_periodic(router_hydra).await;
+    });
+
+    let app = app(router);
+
+    info!(%addr, "pseudomedusa gateway listening");
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    axum::serve(listener, app.into_make_service()).await?;
+    Ok(())
 }
 
 // serde_json::json! macro is imported above; used for inline literal construction.
