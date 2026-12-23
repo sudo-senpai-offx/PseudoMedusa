@@ -1,0 +1,76 @@
+{
+  "name": "PseudoMedusa",
+  "short_name": "PseudoMedusa",
+  "description": "Unified router for accountless, free, open-source web tools — route search, translation, media, documents, OCR, and more through one entrypoint.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": ["productivity", "utilities", "network"],
+  "icons": [
+    {
+      "src": "/icon-32.png",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Search",
+      "short_name": "Search",
+      "description": "Metasearch via SearXNG / DuckDuckGo",
+      "url": "/?q=search",
+      "icons": [{ "src": "/icon-32.png", "sizes": "32x32" }]
+    },
+    {
+      "name": "Web → Markdown",
+      "short_name": "Web2MD",
+      "description": "Convert any URL to clean Markdown",
+      "url": "/?q=web2md",
+      "icons": [{ "src": "/icon-32.png", "sizes": "32x32" }]
+    },
+    {
+      "name": "Translation",
+      "short_name": "Translate",
+      "description": "Translate text via Lingva / LibreTranslate / MyMemory",
+      "url": "/?q=translate",
+      "icons": [{ "src": "/icon-32.png", "sizes": "32x32" }]
+    },
+    {
+      "name": "PDF Merge",
+      "short_name": "PDF Merge",
+      "description": "Merge PDFs via qpdf / Stirling-PDF",
+      "url": "/?q=pdf.merge",
+      "icons": [{ "src": "/icon-32.png", "sizes": "32x32" }]
+    },
+    {
+      "name": "Burner Upload",
+      "short_name": "Burner Upload",
+      "description": "Ephemeral file upload via 0x0.st",
+      "url": "/?q=burner.upload",
+      "icons": [{ "src": "/icon-32.png", "sizes": "32x32" }]
+    }
+  ]
+}

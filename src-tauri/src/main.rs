@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use rand::Rng;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Mutex;
 use tauri::{Manager, State, WindowEvent};
@@ -159,16 +160,47 @@ fn get_lan_enabled(state: State<'_, NetworkState>) -> Result<bool, String> {
     Ok(*state.lan_enabled.lock().unwrap())
 }
 
+/// Handle Android Share-Sheet intent (ACTION_SEND / ACTION_VIEW).
+/// Receives shared URLs, file paths, or text from Android and routes them
+/// to the appropriate PseudoMedusa capability on the gateway.
+#[tauri::command]
+async fn handle_android_intent(
+    action: String,
+    mime_type: Option<String>,
+    data: Option<String>,
+    state: State<'_, GatewayState>,
+) -> Result<String, String> {
+    let handle = state.handle.lock().await;
+    let _ = handle; // Gateway handle - could be used to forward to :8080
+
+    // Parse the shared data based on action and MIME type
+    let intent_data = data.unwrap_or_default();
+
+    // Route based on MIME type
+    let capability = match mime_type.as_deref() {
+        Some("text/plain") | Some("text/uri-list") => "web2md",
+        Some("application/pdf") => "pdf.merge",
+        Some(m) if m.starts_with("image/") => "image.optimize",
+        Some(m) if m.starts_with("audio/") => "media.extract_audio",
+        Some(m) if m.starts_with("video/") => "media.extract",
+        _ => "web2md",
+    };
+
+    Ok(format!(
+        "Intent received: action={action}, mime={:?}, data={}, would route to capability={capability}",
+        mime_type, intent_data
+    ))
+}
+
 // ---------------------------------------------------------------------------
 // Tauri setup + window events
 // ---------------------------------------------------------------------------
 
 fn main() {
-    tracing_subscriber::registry()
-        .with(tracing_subscriber::EnvFilter::new(
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::new(
             std::env::var("PSEUDOMEDUSA_LOG").unwrap_or_else(|_| "info".into()),
         ))
-        .with(tracing_subscriber::fmt::layer())
         .init();
 
     tauri::Builder::default()
@@ -192,6 +224,7 @@ fn main() {
             get_token,
             set_lan_enabled,
             get_lan_enabled,
+            handle_android_intent,
         ])
         .setup(|app| {
             // Start Lightpanda as a child process on setup
@@ -214,7 +247,7 @@ fn main() {
                         .id("open")
                         .build(app)?,
                 )
-                .separator(app)?
+                .separator()
                 .item(
                     &tauri::menu::MenuItemBuilder::new("Expose to LAN / Tailscale")
                         .id("lan_toggle")
@@ -225,13 +258,13 @@ fn main() {
                         .id("gen_token")
                         .build(app)?,
                 )
-                .separator(app)?
+                .separator()
                 .item(
                     &tauri::menu::MenuItemBuilder::new("Restart Lightpanda")
                         .id("restart_lp")
                         .build(app)?,
                 )
-                .separator(app)?
+                .separator()
                 .item(&tauri::menu::MenuItemBuilder::new("Quit").id("quit").build(app)?)
                 .build()?;
 
@@ -239,9 +272,9 @@ fn main() {
                 .menu(&tray_menu)
                 .show_menu_on_left_click(true)
                 .tooltip("PseudoMedusa — local tool router")
-                .on_menu_event(|app, event| match event.id.as_str() {
+                .on_menu_event(|app, event| match event.id.0.as_str() {
                     "open" => {
-                        if let Some(window) = app.get_window("main") {
+                        if let Some(window) = app.get_webview_window("main") {
                             let _ = window.show();
                             let _ = window.set_focus();
                         }
@@ -250,7 +283,7 @@ fn main() {
                         let net_state = app.state::<NetworkState>();
                         let current = *net_state.lan_enabled.lock().unwrap();
                         let new_val = !current;
-                        let _ = net_state.lan_enabled.lock().unwrap();
+                        *net_state.lan_enabled.lock().unwrap() = new_val;
                         // Note: actual bind address change requires gateway restart.
                         // The tray toggle updates state; user must restart gateway.
                         let _ = new_val;

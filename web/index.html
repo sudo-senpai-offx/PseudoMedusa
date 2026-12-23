@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="icon" type="image/png" sizes="128x128" href="/icon-128.png">
 <title>PseudoMedusa — One head. Many stateless snakes.</title>
 <style>
   * { box-sizing: border-box; }
@@ -66,6 +69,86 @@
            border-top: 1px solid #1f2833; }
   .grid-hint { font-size: 0.72rem; color: #666; margin-top: 0.25rem; }
 
+  /* Settings drawer */
+  .settings-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 400px;
+    height: 100vh;
+    background: #121217;
+    border-left: 1px solid #1f2833;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.5);
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+  }
+  .settings-drawer.open { transform: translateX(0); }
+  .settings-header {
+    padding: 1rem;
+    border-bottom: 1px solid #1f2833;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .settings-header h3 { margin: 0; color: #66fcf1; font-size: 1rem; }
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: #c5c6c7;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0 0.5rem;
+  }
+  .close-btn:hover { color: #66fcf1; }
+  .settings-body {
+    padding: 1rem;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .setting-group { margin-bottom: 1rem; }
+  .setting-label {
+    display: block;
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .setting-hint {
+    font-size: 0.7rem;
+    color: #666;
+    margin-top: 0.25rem;
+  }
+  .save-btn {
+    background: #66fcf1;
+    color: #0b0c10;
+    border: none;
+    border-radius: 4px;
+    padding: 0.6rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+  .save-btn:hover { background: #88fcf1; }
+
+  /* Settings button in footer */
+  .settings-btn {
+    background: transparent;
+    border: 1px solid #1f2833;
+    color: #66fcf1;
+    border-radius: 4px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-left: 0.5rem;
+  }
+  .settings-btn:hover { background: #1f2833; }
+
   /* Drag-and-drop zone */
   #drop-zone { border: 2px dashed #393e46; border-radius: 10px;
                padding: 2rem; text-align: center; margin: 1rem 0;
@@ -101,7 +184,35 @@
     Client-WASM tools (Squoosh, Excalidraw, CyberChef) run in your tab — $0 gateway RAM.
   </div>
 </main>
+
+<!-- Settings Drawer — Tailscale URL + bearer token -->
+<div class="settings-drawer" id="settings-drawer">
+  <div class="settings-header">
+    <h3>⚙️ Settings</h3>
+    <button class="close-btn" onclick="closeSettings()">×</button>
+  </div>
+  <div class="settings-body">
+    <div class="setting-group">
+      <label class="setting-label">Gateway URL</label>
+      <input type="text" id="gateway-url" placeholder="http://100.x.y.z:8080" value="http://127.0.0.1:8080" />
+      <p class="setting-hint">Your Garuda PC's Tailscale IP or LAN address</p>
+    </div>
+    <div class="setting-group">
+      <label class="setting-label">Bearer Token (X-Medusa-Token)</label>
+      <input type="password" id="bearer-token" placeholder="Bearer token from medusa.sh start --lan" />
+      <p class="setting-hint">Required when gateway is exposed to LAN/Tailscale</p>
+    </div>
+    <div class="setting-group">
+      <label class="setting-label">CDP Endpoint</label>
+      <input type="text" id="cdp-endpoint" placeholder="ws://100.x.y.z:9222" value="ws://127.0.0.1:9222" />
+      <p class="setting-hint">Lightpanda CDP endpoint for DOM-driven tools</p>
+    </div>
+    <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+  </div>
+</div>
+
 <footer>
+  <button class="settings-btn" onclick="openSettings()">⚙️</button>
   PseudoMedusa · MIT (intended) · <a class="btn" style="color:#66fcf1">docs/SPEC.md</a> ·
   <a class="btn" style="color:#66fcf1">docs/RESEARCH.md</a> ·
   <a class="btn" style="color:#66fcf1">gateway/providers</a>
@@ -313,8 +424,184 @@
     return map[ext] || null;
   }
 
+  // ---------------------------------------------------------------------------
+  // Service Worker Registration (PWA offline support)
+  // ---------------------------------------------------------------------------
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").then((reg) => {
+      console.log("SW registered:", reg);
+    }).catch((err) => {
+      console.log("SW registration failed:", err);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Settings Drawer — Tailscale URL + bearer token
+  // ---------------------------------------------------------------------------
+  const settingsDrawer = document.getElementById("settings-drawer");
+  const settingsBtn = document.querySelector(".settings-btn");
+  const closeBtn = document.querySelector(".close-btn");
+  const gatewayUrlInput = document.getElementById("gateway-url");
+  const bearerTokenInput = document.getElementById("bearer-token");
+  const cdpEndpointInput = document.getElementById("cdp-endpoint");
+  const saveBtn = document.querySelector(".save-btn");
+
+  let gatewayUrl = localStorage.getItem("pseudomedusa-gateway-url") || "http://127.0.0.1:8080";
+  let bearerToken = localStorage.getItem("pseudomedusa-bearer-token") || "";
+  let cdpEndpoint = localStorage.getItem("pseudomedusa-cdp-endpoint") || "ws://127.0.0.1:9222";
+
+  gatewayUrlInput.value = gatewayUrl;
+  bearerTokenInput.value = bearerToken;
+  cdpEndpointInput.value = cdpEndpoint;
+
+  function openSettings() {
+    settingsDrawer.classList.add("open");
+  }
+  function closeSettings() {
+    settingsDrawer.classList.remove("open");
+  }
+  function saveSettings() {
+    gatewayUrl = gatewayUrlInput.value.trim();
+    bearerToken = bearerTokenInput.value.trim();
+    cdpEndpoint = cdpEndpointInput.value.trim();
+    localStorage.setItem("pseudomedusa-gateway-url", gatewayUrl);
+    localStorage.setItem("pseudomedusa-bearer-token", bearerToken);
+    localStorage.setItem("pseudomedusa-cdp-endpoint", cdpEndpoint);
+    closeSettings();
+    // Refresh manifests with new URL
+    render();
+  }
+
+  settingsBtn.addEventListener("click", openSettings);
+  closeBtn.addEventListener("click", closeSettings);
+  saveBtn.addEventListener("click", saveSettings);
+  settingsDrawer.addEventListener("click", (e) => {
+    if (e.target === settingsDrawer) closeSettings();
+  });
+
+  // ---------------------------------------------------------------------------
+  // Updated fetch helpers using settings
+  // ---------------------------------------------------------------------------
+  async function fetchJson(path) {
+    const url = `${gatewayUrl}${path}`;
+    const headers = {};
+    if (bearerToken) headers["Authorization"] = `Bearer ${bearerToken}`;
+    const res = await fetch(url, { headers });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  async function runCap(cap, inputEl, resultEl, toggleEl) {
+    const input = {};
+    const q = inputEl.value.trim();
+    if (q) input.q = q;
+    const u = inputEl.dataset.urlField;
+    if (u && q) input[u] = q;
+
+    resultEl.textContent = "running…";
+    resultEl.className = "result";
+    try {
+      const headers = { "Content-Type": "application/json", "X-Medusa-Incognito": "1" };
+      if (bearerToken) headers["Authorization"] = `Bearer ${bearerToken}`;
+      const res = await fetch(`${gatewayUrl}/run/${encodeURIComponent(cap)}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(input),
+      });
+      const ct = res.headers.get("content-type") || "";
+      let body;
+      if (ct.includes("application/json")) body = await res.json();
+      else body = await res.text();
+      resultEl.textContent = typeof body === "string" ? body : JSON.stringify(body, null, 2);
+      resultEl.className = "result " + (res.ok ? "ok" : "err");
+    } catch (e) {
+      resultEl.textContent = String(e);
+      resultEl.className = "result err";
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Native drag-and-drop IPC — passes local filesystem paths to CLI drivers
+  // ---------------------------------------------------------------------------
+  const dropZone = document.getElementById("drop-zone");
+
+  ["dragenter", "dragover", "dragleave", "drop"].forEach(evtName => {
+    dropZone.addEventListener(evtName, preventDefaults, false);
+    document.body.addEventListener(evtName, preventDefaults, false);
+  });
+
+  function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  ["dragenter", "dragover"].forEach(evtName => {
+    dropZone.addEventListener(evtName, () => dropZone.classList.add("drag-over"), false);
+  });
+  ["dragleave", "drop"].forEach(evtName => {
+    dropZone.addEventListener(evtName, () => dropZone.classList.remove("drag-over"), false);
+  });
+
+  dropZone.addEventListener("drop", async (e) => {
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length === 0) return;
+
+    dropZone.classList.remove("drag-over");
+    const results = document.createElement("div");
+    results.style.marginTop = "1rem";
+    dropZone.parentNode.insertBefore(results, dropZone.nextSibling);
+
+    for (const file of files) {
+      const ext = file.name.split(".").pop().toLowerCase();
+      const cap = capabilityForExt(ext);
+      if (!cap) {
+        results.innerHTML += `<div class="result err">❌ ${file.name}: no CLI driver for .${ext}</div>`;
+        continue;
+      }
+
+      results.innerHTML += `<div class="result">⏳ ${file.name} → ${cap}…</div>`;
+      const resEl = results.lastElementChild;
+
+      try {
+        const headers = { "Content-Type": "application/json", "X-Medusa-Incognito": "1" };
+        if (bearerToken) headers["Authorization"] = `Bearer ${bearerToken}`;
+        const body = JSON.stringify({ file: file.path || file.name, path: file.path || file.name });
+        const res = await fetch(`${gatewayUrl}/run/${encodeURIComponent(cap)}`, {
+          method: "POST",
+          headers,
+          body,
+        });
+        const ct = res.headers.get("content-type") || "";
+        let bodyText;
+        if (ct.includes("application/json")) bodyText = await res.json();
+        else bodyText = await res.text();
+        resEl.textContent = typeof bodyText === "string" ? bodyText : JSON.stringify(bodyText, null, 2);
+        resEl.className = "result " + (res.ok ? "ok" : "err");
+      } catch (err) {
+        resEl.textContent = String(err);
+        resEl.className = "result err";
+      }
+    }
+  });
+
+  // Map file extensions to CLI capabilities
+  function capabilityForExt(ext) {
+    const map = {
+      mp4: "media.extract_audio", mp3: "media.extract_audio", wav: "media.extract_audio",
+      mov: "media.extract_audio", mkv: "media.extract_audio", webm: "media.extract_audio",
+      pdf: "pdf.split", md: "doc.convert", docx: "doc.convert", html: "doc.convert",
+      epub: "doc.convert", tex: "doc.convert",
+      png: "image.optimize", jpg: "image.optimize", jpeg: "image.optimize",
+      webp: "image.optimize", avif: "image.optimize", tiff: "image.optimize",
+      jpg: "ocr.extract", jpeg: "ocr.extract", png: "ocr.extract", webp: "ocr.extract",
+    };
+    return map[ext] || null;
+  }
+
   render();
   setInterval(render, 15000); // refresh health every 15s
 </script>
+</body>
+</html>
 </body>
 </html>

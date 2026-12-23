@@ -588,8 +588,36 @@ pub async fn drive_cli(
         trust_tier: manifest.trust_tier.clone(),
     };
 
-    // Write raw body bytes as the input file for the CLI tool
-    match driver.run_manifest(&cli_manifest, body).await {
+    // Extract input file extension from JSON body (e.g. {"file":"/path/to/test.wav"})
+    // so the CLI driver can preserve the extension on the temp input file.
+    // If the body contains a "file" field, read the actual file from disk instead
+    // of using the raw JSON body bytes.
+    let (input_bytes, input_extension): (Bytes, Option<String>) = {
+        let mut ext: Option<String> = None;
+        let bytes = if let Ok(val) = serde_json::from_slice::<serde_json::Value>(body) {
+            if let Some(file_path) = val.get("file").and_then(|f| f.as_str()) {
+                ext = std::path::Path::new(file_path)
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .map(|e| e.to_string());
+                match std_fs::read(file_path) {
+                    Ok(content) => Bytes::from(content),
+                    Err(_) => body.clone(),
+                }
+            } else {
+                body.clone()
+            }
+        } else {
+            body.clone()
+        };
+        (bytes, ext)
+    };
+
+    // Write input bytes as the input file for the CLI tool
+    match driver
+        .run_manifest(&cli_manifest, &input_bytes, input_extension.as_deref())
+        .await
+    {
         Ok((_status, output)) => {
             // Binary-safe: write output to a temp file and return the path,
             // so binary data (MP3, PDF, PNG) is never corrupted as UTF-8 text.
@@ -869,7 +897,7 @@ pub async fn probe(
                 trust_tier: manifest.trust_tier.clone(),
             };
 
-            match router.cli_driver.run_manifest(&cli_manifest, probe.payload.as_bytes()).await
+            match router.cli_driver.run_manifest(&cli_manifest, probe.payload.as_bytes(), None).await
             {
                 Ok((_status, output)) => {
                     let byte_len = output.len();

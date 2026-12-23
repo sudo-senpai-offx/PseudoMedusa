@@ -2,6 +2,8 @@
 gateway/target/
 src-tauri/target/
 /Cargo.lock
+src-tauri/Cargo.lock
+src-tauri/gen/
 **/*.rs.bak
 .vscode/
 .idea/

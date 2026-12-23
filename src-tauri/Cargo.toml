@@ -13,6 +13,9 @@ reqwest = { version = "0.12", features = ["json"] }
 rand = "0.8"
 pseudomedusa-gateway = { path = "../gateway" }
 
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
 [profile.release]
 opt-level = "z"
 lto = "thin"

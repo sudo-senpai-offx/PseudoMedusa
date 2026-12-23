@@ -95,10 +95,13 @@ impl CliDriver {
     }
 
     /// Execute a CLI manifest against input bytes, returning (status, output bytes).
+    /// `input_extension` (e.g. "wav", "pdf") is preserved on the temp input file so
+    /// tools like ffmpeg can detect the format from the extension.
     pub async fn run(
         &self,
         manifest: &CliManifest,
         input: &[u8],
+        input_extension: Option<&str>,
     ) -> Result<(u16, Vec<u8>), CliError> {
         // 0. Acquire concurrency permit
         let _permit = self.semaphore.acquire().await.expect("semaphore closed");
@@ -107,12 +110,13 @@ impl CliDriver {
         let tmp_dir = std::env::temp_dir().join("pseudomedusa");
         fs::create_dir_all(&tmp_dir).await.map_err(|e| CliError::Io(e.to_string()))?;
         let uid = Uuid::new_v4().to_string();
-        let input_path = tmp_dir.join(format!("{uid}.in"));
-        let ext = manifest
+        let ext = input_extension.unwrap_or("in");
+        let input_path = tmp_dir.join(format!("{uid}.{ext}"));
+        let output_ext = manifest
             .output_extension
             .as_deref()
             .unwrap_or("bin");
-        let output_path = tmp_dir.join(format!("{uid}.out.{ext}"));
+        let output_path = tmp_dir.join(format!("{uid}.out.{output_ext}"));
 
         let mut file = fs::File::create(&input_path)
             .await
@@ -185,8 +189,9 @@ impl CliDriver {
         &self,
         manifest: &CliManifest,
         input: &[u8],
+        input_extension: Option<&str>,
     ) -> Result<(u16, Vec<u8>), CliError> {
-        self.run(manifest, input).await
+        self.run(manifest, input, input_extension).await
     }
 }
 
