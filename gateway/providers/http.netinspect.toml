@@ -1,0 +1,20 @@
+# BGPView / RDAP / DNS-over-HTTPS — network diagnostics, zero auth.
+# Combines Cloudflare JSON DoH with RDAP domain registration lookups.
+id = "net.cloudflare-doh"
+capability = "net.inspect"
+driver = "http"
+trust_tier = "incognito"
+
+base_urls = ["https://cloudflare-dns.com/"]
+endpoints = { "net.inspect" = "/dns-query?name={domain}&type=A" }
+
+headers = { "Accept" = "application/dns-json", "User-Agent" = "PseudoMedusa/0.3.2 (incognito)" }
+timeout_ms = 15000
+ram_mb_estimate = 4
+client_first = false
+
+[probe]
+method = "GET"
+payload = "example.com"
+expect_status = 200
+expect_contains = "Status"

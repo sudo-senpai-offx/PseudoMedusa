@@ -1,0 +1,26 @@
+# LibreOffice headless — office document → PDF conversion.
+# Requires: sudo pacman -S libreoffice-fresh
+# Converts .docx, .xlsx, .pptx, .odt locally — no cloud upload.
+id = "local.libreoffice"
+capability = "doc.office2pdf"
+driver = "cli"
+trust_tier = "local"
+
+command = "libreoffice"
+args = [
+  "--headless",
+  "--convert-to", "pdf",
+  "--outdir", "/tmp/pseudomedusa",
+  "{{input.file}}"
+]
+
+output_extension = "pdf"
+timeout_ms = 120000
+ram_mb_estimate = 500
+client_first = false
+
+[probe]
+method = "POST"
+payload = ""
+expect_status = 200
+expect_contains = ""

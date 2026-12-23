@@ -23,6 +23,7 @@ use tracing::{info, warn};
 
 mod cdp;
 mod cli;
+mod pipeline;
 pub mod hydrator;
 
 // Embed the zero-build storefront at compile time (no filesystem access at runtime).
@@ -99,6 +100,23 @@ pub struct ProviderManifest {
     pub ram_mb_estimate: u32,
     #[serde(default)]
     pub client_first: bool,
+    /// Built-in probe payload for CI / /probe/{id} verification.
+    #[serde(default)]
+    pub probe: Option<Probe>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Probe {
+    pub method: String, // GET | POST
+    pub payload: String,
+    #[serde(default = "default_probe_status")]
+    pub expect_status: u16,
+    #[serde(default)]
+    pub expect_contains: String,
+}
+
+fn default_probe_status() -> u16 {
+    200
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -210,6 +228,19 @@ impl Registry {
     pub async fn capabilities(&self) -> Vec<String> {
         let inner = self.inner.lock().await;
         inner.by_capability.keys().cloned().collect()
+    }
+
+    /// Find a provider by id across all capabilities.
+    pub async fn find_provider_by_id(&self, id: &str) -> Option<(String, ProviderManifest)> {
+        let inner = self.inner.lock().await;
+        for (capability, vec) in &inner.by_capability {
+            for (manifest, _) in vec {
+                if manifest.id == id {
+                    return Some((capability.clone(), manifest.clone()));
+                }
+            }
+        }
+        None
     }
 
     /// Merge newly-hydrated mirrors into existing providers for a capability.
@@ -346,6 +377,10 @@ impl Router {
 
     pub async fn merge_mirrors(&self, capability: &str, mirrors: Vec<String>) {
         self.registry.merge_mirrors(capability, mirrors).await;
+    }
+
+    pub async fn find_provider_by_id(&self, id: &str) -> Option<(String, ProviderManifest)> {
+        self.registry.find_provider_by_id(id).await
     }
 }
 
@@ -677,6 +712,266 @@ pub async fn list_manifests(State(router): State<Arc<Router>>) -> Response {
     (StatusCode::OK, Json(json!({"providers": router.snapshot().await}))).into_response()
 }
 
+/// Probe a specific provider by id using its built-in probe_payload.
+/// Returns latency_ms, status, byte_length, pass/fail, and raw output.
+pub async fn probe(
+    State(router): State<Arc<Router>>,
+    Path(provider_id): Path<String>,
+    _body: Bytes,
+) -> Response {
+    let start = std::time::Instant::now();
+
+    // Look up provider by id across all capabilities
+    let Some((capability, manifest)) = router.find_provider_by_id(&provider_id).await else {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(json!({"error": "provider_not_found", "id": provider_id})),
+        )
+            .into_response();
+    };
+
+    let probe = match &manifest.probe {
+        Some(p) => p.clone(),
+        None => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": "no_probe_configured", "id": provider_id})),
+            )
+                .into_response();
+        }
+    };
+
+    // Execute probe based on driver
+    let result = match manifest.driver.as_str() {
+        "http" => {
+            // Build the probe URL by filling {key} placeholders from payload
+            let endpoint = manifest
+                .endpoints
+                .get(&capability)
+                .map(|s| s.as_str())
+                .unwrap_or("/");
+            let path = fill_template_probe(endpoint, &probe.payload);
+            let url = format!("{}{}", manifest.base_urls.first().cloned().unwrap_or_default(), path);
+
+            let method = if probe.method.eq_ignore_ascii_case("POST") {
+                Method::POST
+            } else {
+                Method::GET
+            };
+
+            let client = reqwest::Client::builder()
+                .timeout(Duration::from_millis(manifest.timeout_ms))
+                .build()
+                .unwrap_or(reqwest::Client::new());
+
+            let is_post = method == Method::POST;
+            let mut req_builder = client.request(method.clone(), &url);
+            for (k, v) in &manifest.headers {
+                req_builder = req_builder.header(k, v);
+            }
+            if is_post && !probe.payload.is_empty() {
+                req_builder = req_builder.body(probe.payload.clone());
+            }
+
+            match req_builder.send().await {
+                Ok(resp) => {
+                    let status = resp.status().as_u16();
+                    let bytes = resp.bytes().await.unwrap_or_default();
+                    let byte_len = bytes.len();
+                    let text = String::from_utf8_lossy(&bytes);
+                    let pass = status == probe.expect_status
+                        && (probe.expect_contains.is_empty()
+                            || text.contains(&probe.expect_contains));
+                    let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
+                    json!({
+                        "id": provider_id,
+                        "capability": capability,
+                        "driver": "http",
+                        "pass": pass,
+                        "latency_ms": latency_ms,
+                        "status": status,
+                        "byte_length": byte_len,
+                        "output": text,
+                        "expect_status": probe.expect_status,
+                        "expect_contains": probe.expect_contains,
+                    })
+                }
+                Err(e) => {
+                    let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
+                    json!({
+                        "id": provider_id,
+                        "capability": capability,
+                        "driver": "http",
+                        "pass": false,
+                        "latency_ms": latency_ms,
+                        "status": 0,
+                        "byte_length": 0,
+                        "output": e.to_string(),
+                        "expect_status": probe.expect_status,
+                        "expect_contains": probe.expect_contains,
+                    })
+                }
+            }
+        }
+        "cli" => {
+            // For CLI probes, write payload to temp input and run the command
+            let command = match &manifest.command {
+                Some(c) => c.clone(),
+                None => {
+                    return (
+                        StatusCode::BAD_REQUEST,
+                        Json(json!({"error": "cli_driver_missing_command"})),
+                    )
+                        .into_response();
+                }
+            };
+
+            let cli_manifest = cli::CliManifest {
+                id: manifest.id.clone(),
+                capability: manifest.capability.clone(),
+                command,
+                args: manifest.args.clone(),
+                output_extension: manifest.output_extension.clone(),
+                timeout_ms: manifest.timeout_ms,
+                ram_mb_estimate: manifest.ram_mb_estimate,
+                trust_tier: manifest.trust_tier.clone(),
+            };
+
+            match router.cli_driver.run_manifest(&cli_manifest, probe.payload.as_bytes()).await
+            {
+                Ok((_status, output)) => {
+                    let byte_len = output.len();
+                    let text = String::from_utf8_lossy(&output);
+                    let pass = (probe.expect_contains.is_empty()
+                        || text.contains(&probe.expect_contains));
+                    let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
+                    json!({
+                        "id": provider_id,
+                        "capability": capability,
+                        "driver": "cli",
+                        "pass": pass,
+                        "latency_ms": latency_ms,
+                        "status": 200,
+                        "byte_length": byte_len,
+                        "output": text,
+                        "expect_status": probe.expect_status,
+                        "expect_contains": probe.expect_contains,
+                    })
+                }
+                Err(e) => {
+                    let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
+                    json!({
+                        "id": provider_id,
+                        "capability": capability,
+                        "driver": "cli",
+                        "pass": false,
+                        "latency_ms": latency_ms,
+                        "status": 0,
+                        "byte_length": 0,
+                        "output": e.to_string(),
+                        "expect_status": probe.expect_status,
+                        "expect_contains": probe.expect_contains,
+                    })
+                }
+            }
+        }
+        _ => {
+            json!({
+                "id": provider_id,
+                "capability": capability,
+                "driver": manifest.driver,
+                "pass": false,
+                "latency_ms": start.elapsed().as_secs_f64() * 1000.0,
+                "status": 0,
+                "byte_length": 0,
+                "output": format!("probe not supported for driver: {}", manifest.driver),
+                "expect_status": probe.expect_status,
+                "expect_contains": probe.expect_contains,
+            })
+        }
+    };
+
+    let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
+    // Ensure latency is set even if not set above
+    let mut result = result;
+    if let Some(obj) = result.as_object_mut() {
+        obj.insert("latency_ms".to_string(), json!(latency_ms));
+    }
+
+    (
+        StatusCode::OK,
+        Json(result),
+    )
+        .into_response()
+}
+
+/// Simple template filler for probe: replaces {q}, {url}, {text}, {topic}, etc.
+/// with the probe payload value.
+fn fill_template_probe(tmpl: &str, payload: &str) -> String {
+    // Try common placeholder keys first
+    let keys = ["q", "url", "text", "topic", "from", "to", "lat", "lon", "domain", "pkg", "query"];
+    let mut result = tmpl.to_string();
+    for key in &keys {
+        let placeholder = format!("{{{}}}", key);
+        if result.contains(&placeholder) {
+            result = result.replace(&placeholder, payload);
+        }
+    }
+    // If no placeholder was replaced, append payload as query string
+    if result == tmpl && !payload.is_empty() {
+        if result.contains('?') {
+            result = format!("{}&{}", result, payload);
+        } else {
+            result = format!("?{}={}", result, payload);
+        }
+    }
+    result
+}
+
+/// Execute a multi-step pipeline chain.
+/// Input: JSON array of { capability: string, input: object }
+/// Output: final step's output
+pub async fn pipeline(
+    State(router): State<Arc<Router>>,
+    body: Bytes,
+) -> Response {
+    // Parse the pipeline steps
+    let steps: Vec<pipeline::PipelineStep> = match serde_json::from_slice(&body) {
+        Ok(s) => s,
+        Err(e) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": "invalid_pipeline", "detail": e.to_string()})),
+            )
+                .into_response();
+        }
+    };
+
+    if steps.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "empty_pipeline"})),
+        )
+            .into_response();
+    }
+
+    match pipeline::run_pipeline(&router, &steps).await {
+        Ok(output) => (
+            StatusCode::OK,
+            Json(json!({
+                "steps": steps.len(),
+                "output": output
+            })),
+        )
+            .into_response(),
+        Err(e) => (
+            StatusCode::BAD_GATEWAY,
+            Json(json!({"error": "pipeline_failed", "detail": e.to_string()})),
+        )
+            .into_response(),
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Router axum app factory
 // ---------------------------------------------------------------------------
@@ -717,6 +1012,8 @@ pub fn app(router: Arc<Router>) -> axum::Router {
     let mut r = axum::Router::new()
         .route("/", axum::routing::get(home))
         .route("/run/{capability}", post(run))
+        .route("/probe/{id}", post(probe))
+        .route("/pipeline", post(pipeline))
         .route("/health", axum::routing::get(health))
         .route("/manifests", axum::routing::get(list_manifests))
         .route("/metrics", axum::routing::get(metrics))

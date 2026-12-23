@@ -1,0 +1,25 @@
+# zbarimg — QR code / barcode decoder from images & screenshots.
+# Requires: sudo pacman -S zbar
+# Instantly decodes QR codes from local files — no upload to web decoders.
+id = "local.zbarimg"
+capability = "image.decode_qr"
+driver = "cli"
+trust_tier = "local"
+
+command = "zbarimg"
+args = [
+  "--raw",
+  "--quiet",
+  "{{input.file}}"
+]
+
+output_extension = "txt"
+timeout_ms = 30000
+ram_mb_estimate = 20
+client_first = false
+
+[probe]
+method = "POST"
+payload = ""
+expect_status = 200
+expect_contains = ""

@@ -1,0 +1,27 @@
+# whisper.cpp — offline audio transcription via local ggml model.
+# Requires: paru -S whisper.cpp + a ggml-base.en.bin model (~140MB)
+# The model path is configured via WHISPER_MODEL env var or defaults to
+# ~/.local/share/whisper.cpp/models/ggml-base.en.bin
+id = "local.whisper-cpp"
+capability = "audio.transcribe"
+driver = "cli"
+trust_tier = "local"
+
+command = "whisper-cli"
+args = [
+  "-m", "${WHISPER_MODEL:-~/.local/share/whisper.cpp/models/ggml-base.en.bin}",
+  "-f", "{{input.file}}",
+  "-of", "{{output.file}}",
+  "-otxt"
+]
+
+output_extension = "txt"
+timeout_ms = 300000
+ram_mb_estimate = 400
+client_first = false
+
+[probe]
+method = "POST"
+payload = "Q1VJVA=="  # base64 of minimal 1-second silence WAV header placeholder
+expect_status = 200
+expect_contains = ""

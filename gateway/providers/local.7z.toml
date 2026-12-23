@@ -1,0 +1,26 @@
+# 7z — archive inspect, pack, extract via local CLI.
+# Requires: sudo pacman -S p7zip
+# Handles .zip, .7z, .tar.zst, .rar via API or drag-and-drop.
+id = "local.7z"
+capability = "archive.extract"
+driver = "cli"
+trust_tier = "local"
+
+command = "7z"
+args = [
+  "x",
+  "{{input.file}}",
+  "-o{{output.file}}",
+  "-y"
+]
+
+output_extension = "dir"
+timeout_ms = 120000
+ram_mb_estimate = 100
+client_first = false
+
+[probe]
+method = "POST"
+payload = ""
+expect_status = 200
+expect_contains = ""

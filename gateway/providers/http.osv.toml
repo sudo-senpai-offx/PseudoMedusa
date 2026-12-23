@@ -1,0 +1,19 @@
+# OSV.dev Vulnerability Lookup — Google's open vulnerability database for crates.io, npm, PyPI.
+id = "sec.osv"
+capability = "sec.cve"
+driver = "http"
+trust_tier = "incognito"
+
+base_urls = ["https://api.osv.dev/"]
+endpoints = { "sec.cve" = "/v1/query" }
+
+headers = { "Content-Type" = "application/json", "Accept" = "application/json" }
+timeout_ms = 20000
+ram_mb_estimate = 8
+client_first = false
+
+[probe]
+method = "POST"
+payload = "{\"package\":{\"name\":\"serde\",\"ecosystem\":\"crates.io\"},\"version\":\"1.0.0\"}"
+expect_status = 200
+expect_contains = "vulns"

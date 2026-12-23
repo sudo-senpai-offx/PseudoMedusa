@@ -1,0 +1,28 @@
+# Ollama — local LLM inference via HTTP API.
+# Requires: sudo pacman -S ollama + `ollama pull qwen2.5:3b` (or llama3.2:3b)
+# Downstream web apps call medusa.run('ai.complete', { prompt }) against local
+# quantized models with zero cloud upload — identical SDK interface to cloud LLMs.
+id = "local.ollama"
+capability = "ai.complete"
+driver = "cli"
+trust_tier = "local"
+
+command = "curl"
+args = [
+  "-s",
+  "-X", "POST",
+  "http://127.0.0.1:11434/api/generate",
+  "-H", "Content-Type: application/json",
+  "-d", "{\"model\":\"qwen2.5:3b\",\"prompt\":\"{{input.prompt}}\",\"stream\":false}"
+]
+
+output_extension = "json"
+timeout_ms = 120000
+ram_mb_estimate = 2000
+client_first = false
+
+[probe]
+method = "POST"
+payload = "{\"prompt\":\"hello\"}"
+expect_status = 200
+expect_contains = "response"

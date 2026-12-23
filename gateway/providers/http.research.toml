@@ -1,0 +1,19 @@
+# Semantic Scholar & arXiv Open Search — academic paper abstracts, citations, PDFs.
+id = "research.semanticscholar"
+capability = "research.papers"
+driver = "http"
+trust_tier = "incognito"
+
+base_urls = ["https://api.semanticscholar.org/"]
+endpoints = { "research.papers" = "/graph/v1/paper/search?query={query}&limit=5&fields=title,abstract,authors,year,url,externalIds" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.3.2 (incognito)" }
+timeout_ms = 30000
+ram_mb_estimate = 8
+client_first = false
+
+[probe]
+method = "GET"
+payload = "large%20language%20models"
+expect_status = 200
+expect_contains = "data"

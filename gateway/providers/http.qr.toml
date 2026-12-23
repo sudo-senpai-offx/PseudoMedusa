@@ -1,0 +1,19 @@
+# QR Server / QuickChart — stateless QR codes & Chart.js visualizations via GET/POST.
+id = "render.qrserver"
+capability = "render.qr"
+driver = "http"
+trust_tier = "incognito"
+
+base_urls = ["https://api.qrserver.com/v1/"]
+endpoints = { "render.qr" = "create-qr-code/?data={text}&size=300x300&format=svg", "render.chart" = "create-qr-code/?data={text}&size=300x300&format=svg" }
+
+headers = { "Accept" = "image/svg+xml, */*", "User-Agent" = "PseudoMedusa/0.3.2 (incognito)" }
+timeout_ms = 20000
+ram_mb_estimate = 4
+client_first = false
+
+[probe]
+method = "GET"
+payload = "https%3A%2F%2Fgithub.com%2Fsudo-senpai-offx%2FPseudoMedusa"
+expect_status = 200
+expect_contains = "svg"

@@ -1,0 +1,20 @@
+# MyMemory Translation Pool — third zero-key mirror alongside Lingva/LibreTranslate.
+# Chains for near-100% translation uptime when public mirrors throttle.
+id = "translate.mymemory"
+capability = "translate.text"
+driver = "http"
+trust_tier = "incognito"
+
+base_urls = ["https://translated.net/"]
+endpoints = { "translate.text" = "translation_rest/?langpair={from}|{to}&q={text}" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.3.2 (incognito)" }
+timeout_ms = 20000
+ram_mb_estimate = 4
+client_first = false
+
+[probe]
+method = "GET"
+payload = "en|es&q=hello"
+expect_status = 200
+expect_contains = "translatedText"

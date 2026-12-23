@@ -1,0 +1,25 @@
+# rembg — local background removal for images.
+# Requires: paru -S python-rembg
+# Runs entirely offline — eliminates paid background-removal web subscriptions.
+id = "local.rembg"
+capability = "image.remove_bg"
+driver = "cli"
+trust_tier = "local"
+
+command = "rembg"
+args = [
+  "i",
+  "{{input.file}}",
+  "{{output.file}}"
+]
+
+output_extension = "png"
+timeout_ms = 120000
+ram_mb_estimate = 300
+client_first = false
+
+[probe]
+method = "POST"
+payload = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="  # 1x1 transparent PNG base64
+expect_status = 200
+expect_contains = ""

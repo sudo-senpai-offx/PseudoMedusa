@@ -129,6 +129,43 @@ class Medusa {
       : (mans as any)?.providers ?? [];
     return list.find((m: any) => m.capability === capability) ?? null;
   }
+
+  /**
+   * Probe a specific provider by id using its built-in probe_payload.
+   * Returns { pass, latency_ms, status, byte_length, output, ... }.
+   */
+  async probe(providerId: string): Promise<unknown> {
+    const res = await fetch(`${this.baseUrl}/probe/${encodeURIComponent(providerId)}`, {
+      method: "POST",
+      headers: { ...this.headers },
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(`Probe ${providerId} failed (${res.status}): ${body}`);
+    }
+    return res.json();
+  }
+
+  /**
+   * Execute a multi-step pipeline chain.
+   * Steps: [{ capability: string, input: Record<string, unknown> }]
+   * Outputs chain via {{step.N.output}} placeholders.
+   * Returns { steps: number, output: unknown }.
+   */
+  async pipeline<T = unknown>(
+    steps: Array<{ capability: string; input: Record<string, unknown> }>
+  ): Promise<T> {
+    const res = await fetch(`${this.baseUrl}/pipeline`, {
+      method: "POST",
+      headers: { ...this.headers, "Content-Type": "application/json" },
+      body: JSON.stringify(steps),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(`Pipeline failed (${res.status}): ${body}`);
+    }
+    return res.json() as Promise<T>;
+  }
 }
 
 export default Medusa;

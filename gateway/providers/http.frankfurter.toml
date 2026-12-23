@@ -1,0 +1,19 @@
+# Frankfurter Currency & FX Rates — European Central Bank data, zero API key.
+id = "finance.frankfurter"
+capability = "finance.fx"
+driver = "http"
+trust_tier = "incognito"
+
+base_urls = ["https://frankfurter.app/"]
+endpoints = { "finance.fx" = "/latest?from={from}&to={to}" }
+
+headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.3.2 (incognito)" }
+timeout_ms = 20000
+ram_mb_estimate = 4
+client_first = false
+
+[probe]
+method = "GET"
+payload = "USD&to=EUR"
+expect_status = 200
+expect_contains = "rates"
