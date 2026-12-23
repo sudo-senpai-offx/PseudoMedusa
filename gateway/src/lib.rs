@@ -588,12 +588,12 @@ pub async fn drive_cli(
         trust_tier: manifest.trust_tier.clone(),
     };
 
-    // Extract input file extension from JSON body (e.g. {"file":"/path/to/test.wav"})
-    // so the CLI driver can preserve the extension on the temp input file.
-    // If the body contains a "file" field, read the actual file from disk instead
-    // of using the raw JSON body bytes.
-    let (input_bytes, input_extension): (Bytes, Option<String>) = {
+    // Extract input file extension and URL from JSON body.
+    // - {"file":"/path/to/test.wav"} → read file from disk, preserve extension
+    // - {"url":"https://..."} → pass URL as-is for {{input.url}} replacement
+    let (input_bytes, input_extension, input_url): (Bytes, Option<String>, Option<String>) = {
         let mut ext: Option<String> = None;
+        let mut url: Option<String> = None;
         let bytes = if let Ok(val) = serde_json::from_slice::<serde_json::Value>(body) {
             if let Some(file_path) = val.get("file").and_then(|f| f.as_str()) {
                 ext = std::path::Path::new(file_path)
@@ -604,18 +604,26 @@ pub async fn drive_cli(
                     Ok(content) => Bytes::from(content),
                     Err(_) => body.clone(),
                 }
+            } else if let Some(u) = val.get("url").and_then(|f| f.as_str()) {
+                url = Some(u.to_string());
+                body.clone()
             } else {
                 body.clone()
             }
         } else {
             body.clone()
         };
-        (bytes, ext)
+        (bytes, ext, url)
     };
 
     // Write input bytes as the input file for the CLI tool
     match driver
-        .run_manifest(&cli_manifest, &input_bytes, input_extension.as_deref())
+        .run_manifest(
+            &cli_manifest,
+            &input_bytes,
+            input_extension.as_deref(),
+            input_url.as_deref(),
+        )
         .await
     {
         Ok((_status, output)) => {
@@ -897,7 +905,7 @@ pub async fn probe(
                 trust_tier: manifest.trust_tier.clone(),
             };
 
-            match router.cli_driver.run_manifest(&cli_manifest, probe.payload.as_bytes(), None).await
+            match router.cli_driver.run_manifest(&cli_manifest, probe.payload.as_bytes(), None, None).await
             {
                 Ok((_status, output)) => {
                     let byte_len = output.len();

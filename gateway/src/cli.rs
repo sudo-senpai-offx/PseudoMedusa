@@ -97,11 +97,14 @@ impl CliDriver {
     /// Execute a CLI manifest against input bytes, returning (status, output bytes).
     /// `input_extension` (e.g. "wav", "pdf") is preserved on the temp input file so
     /// tools like ffmpeg can detect the format from the extension.
+    /// `input_url` (e.g. "https://...") is substituted for `{{input.url}}` in args
+    /// for tools like yt-dlp that consume a URL rather than a local file.
     pub async fn run(
         &self,
         manifest: &CliManifest,
         input: &[u8],
         input_extension: Option<&str>,
+        input_url: Option<&str>,
     ) -> Result<(u16, Vec<u8>), CliError> {
         // 0. Acquire concurrency permit
         let _permit = self.semaphore.acquire().await.expect("semaphore closed");
@@ -131,12 +134,16 @@ impl CliDriver {
             .with_input(input_path.clone())
             .with_output(output_path.clone());
 
-        // 2. Render {{input.file}} / {{output.file}} placeholders in args
+        // 2. Render {{input.file}} / {{input.url}} / {{output.file}} placeholders in args
         let rendered_args: Vec<String> = manifest
             .args
             .iter()
             .map(|a| {
                 a.replace("{{input.file}}", input_path.to_string_lossy().as_ref())
+                    .replace(
+                        "{{input.url}}",
+                        input_url.unwrap_or(""),
+                    )
                     .replace("{{output.file}}", output_path.to_string_lossy().as_ref())
             })
             .collect();
@@ -190,8 +197,9 @@ impl CliDriver {
         manifest: &CliManifest,
         input: &[u8],
         input_extension: Option<&str>,
+        input_url: Option<&str>,
     ) -> Result<(u16, Vec<u8>), CliError> {
-        self.run(manifest, input, input_extension).await
+        self.run(manifest, input, input_extension, input_url).await
     }
 }
 
