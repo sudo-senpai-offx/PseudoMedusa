@@ -8,7 +8,7 @@ use axum::{
     http::{header, HeaderMap, Method, Request, StatusCode, Uri},
     middleware,
     response::{IntoResponse, Json, Response},
-    routing::post,
+    routing::{get, post},
 };
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,10 @@ pub mod hydrator;
 
 // Embed the zero-build storefront at compile time (no filesystem access at runtime).
 const INDEX_HTML: &str = include_str!("../../web/index.html");
+const WEBMANIFEST: &str = include_str!("../../web/manifest.webmanifest");
+const SW_JS: &str = include_str!("../../web/sw.js");
+const ICON_192: &[u8] = include_bytes!("../../web/icons/icon-192.png");
+const ICON_512: &[u8] = include_bytes!("../../web/icons/icon-512.png");
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -746,6 +750,45 @@ pub async fn home() -> Response {
         .into_response()
 }
 
+pub async fn webmanifest() -> Response {
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "application/manifest+json")],
+        WEBMANIFEST,
+    )
+        .into_response()
+}
+
+pub async fn service_worker() -> Response {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+            (header::CACHE_CONTROL, "no-cache"),
+        ],
+        SW_JS,
+    )
+        .into_response()
+}
+
+pub async fn icon_192() -> Response {
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "image/png")],
+        ICON_192.to_vec(),
+    )
+        .into_response()
+}
+
+pub async fn icon_512() -> Response {
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "image/png")],
+        ICON_512.to_vec(),
+    )
+        .into_response()
+}
+
 pub async fn health() -> Response {
     (StatusCode::OK, Json(json!({"status": "ok", "service": "pseudomedusa-gateway"})))
         .into_response()
@@ -1056,9 +1099,14 @@ async fn auth_middleware(
         None => return Ok(next.run(request).await),
     };
 
-    // Skip auth for health endpoint
+    // Skip auth for PWA shell assets and health endpoint — these must load
+    // before a bearer token is entered (installable PWA, service worker, icons).
     let path = request.uri().path();
-    if path == "/health" {
+    if path == "/health"
+        || path == "/manifest.webmanifest"
+        || path == "/sw.js"
+        || path.starts_with("/icons/")
+    {
         return Ok(next.run(request).await);
     }
 
@@ -1082,9 +1130,13 @@ pub fn app(router: Arc<Router>) -> axum::Router {
         .route("/run/{capability}", post(run))
         .route("/probe/{id}", post(probe))
         .route("/pipeline", post(pipeline))
-        .route("/health", axum::routing::get(health))
-        .route("/manifests", axum::routing::get(list_manifests))
-        .route("/metrics", axum::routing::get(metrics))
+        .route("/health", get(health))
+        .route("/manifests", get(list_manifests))
+        .route("/metrics", get(metrics))
+        .route("/manifest.webmanifest", get(webmanifest))
+        .route("/sw.js", get(service_worker))
+        .route("/icons/icon-192.png", get(icon_192))
+        .route("/icons/icon-512.png", get(icon_512))
         .with_state(router.clone());
 
     // Apply auth middleware only when a token is configured
