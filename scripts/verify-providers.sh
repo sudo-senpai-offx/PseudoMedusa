@@ -21,7 +21,12 @@ echo " Target: $BASE_URL"
 echo "═════════════════════════════════════════════════════════════════════════════"
 
 # Fetch all manifests
-MANIFESTS=$(curl -s "${BASE_URL}/manifests" 2>/dev/null) || {
+AUTH_HEADER=""
+if [ -n "${MEDUSA_TOKEN:-}" ]; then
+  AUTH_HEADER="-H \"Authorization: Bearer ${MEDUSA_TOKEN}\""
+fi
+
+MANIFESTS=$(eval curl -s ${AUTH_HEADER} "${BASE_URL}/manifests" 2>/dev/null) || {
   echo "ERROR: Could not fetch manifests from ${BASE_URL}/manifests"
   echo "Is the gateway running? Start it with: ./scripts/medusa.sh start"
   exit 1
@@ -35,6 +40,12 @@ PASS_COUNT=0
 FAIL_COUNT=0
 SKIP_COUNT=0
 TOTAL_LATENCY=0
+
+# Reset count files for subshell persistence (while loop runs in pipeline subshell)
+echo 0 > /tmp/pmedusa_pass_count
+echo 0 > /tmp/pmedusa_fail_count
+echo 0 > /tmp/pmedusa_skip_count
+echo 0 > /tmp/pmedusa_total_latency
 
 # Markdown table header
 cat > "$OUTPUT_FILE" <<'MDHEADER'
@@ -55,46 +66,90 @@ for p in data['providers']:
 " | while IFS=$'\t' read -r id capability driver; do
     echo -n "Probing ${id} (${driver})… "
 
-    RESPONSE=$(curl -s -w "\n%{http_code}\n%{time_total}" \
-      -X POST "${BASE_URL}/probe/${id}" 2>/dev/null) || {
+    # Probe the provider — get body
+    RESPONSE_BODY=$(eval curl -s ${AUTH_HEADER} -X POST "${BASE_URL}/probe/${id}" 2>/dev/null) || {
       echo "FAIL (connection error)"
       echo "| ${id} | ${capability} | ${driver} | ❌ FAIL | — | — | connection error |" >> "$OUTPUT_FILE"
+      FAIL_COUNT=$(cat /tmp/pmedusa_fail_count 2>/dev/null || echo 0)
       FAIL_COUNT=$((FAIL_COUNT + 1))
+      echo $FAIL_COUNT > /tmp/pmedusa_fail_count
       continue
     }
 
-    HTTP_CODE=$(echo "$RESPONSE" | tail -1)
-    TIME_TOTAL=$(echo "$RESPONSE" | tail -2 | head -1)
-    BODY=$(echo "$RESPONSE" | head -n -2)
+    # Get HTTP status code (separate call to avoid curl -w newline/quoting issues)
+    HTTP_CODE=$(eval curl -s -o /dev/null -w "%{http_code}" ${AUTH_HEADER} -X POST "${BASE_URL}/probe/${id}" 2>/dev/null) || echo "0"
 
-    PASS=$(echo "$BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('pass', False))" 2>/dev/null || echo "False")
-    STATUS=$(echo "$BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('status', 0))" 2>/dev/null || echo "0")
-    BYTES=$(echo "$BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('byte_length', 0))" 2>/dev/null || echo "0")
-    LATENCY=$(echo "$BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(round(d.get('latency_ms', 0), 1))" 2>/dev/null || echo "0")
-    OUTPUT=$(echo "$BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(str(d.get('output', ''))[:80])" 2>/dev/null || echo "")
+    BODY="$RESPONSE_BODY"
+    TIME_TOTAL="0"
+
+    PASS="False"
+    STATUS="0"
+    BYTES="0"
+    LATENCY="0"
+    OUTPUT=""
+
+    case "$BODY" in
+      *'"pass":true'*) PASS="True" ;;
+    esac
+    case "$BODY" in
+      *'"status":'*) STATUS=$(echo "$BODY" | grep -o '"status":[0-9]*' | head -1 | grep -o '[0-9]*' || echo "0") ;;
+    esac
+    case "$BODY" in
+      *'"byte_length":'*) BYTES=$(echo "$BODY" | grep -o '"byte_length":[0-9]*' | head -1 | grep -o '[0-9]*' || echo "0") ;;
+    esac
+    case "$BODY" in
+      *'"latency_ms":'*) LATENCY=$(echo "$BODY" | grep -o '"latency_ms":[0-9.]*' | head -1 | grep -o '[0-9.]*' || echo "0") ;;
+    esac
+    case "$BODY" in
+      *'"output":'*) OUTPUT=$(echo "$BODY" | grep -o '"output":"[^"]*"' | head -1 | sed 's/"output":"//;s/"$//' | cut -c1-80 || echo "") ;;
+    esac
 
     # Check for SKIP_UNINSTALLED (CLI binary not installed)
     OUTPUT_LOWER=$(echo "$OUTPUT" | tr '[:upper:]' '[:lower:]')
     if echo "$OUTPUT_LOWER" | grep -q "not found\|command not found\|no such file\|executable not found\|skipped\|skip_uninstalled"; then
         echo "⏭️  SKIP (binary not installed)"
         echo "| ${id} | ${capability} | ${driver} | ⏭️  SKIP | — | — | binary not installed |" >> "$OUTPUT_FILE"
-        SKIP_COUNT=$((SKIP_COUNT + 1))
+        SKIP_COUNT=$(cat /tmp/pmedusa_skip_count 2>/dev/null || echo 0)
+      SKIP_COUNT=$((SKIP_COUNT + 1))
+      echo $SKIP_COUNT > /tmp/pmedusa_skip_count
+        continue
+    fi
+
+    # Check for no_probe_configured (manifest missing probe recipe)
+    if echo "$OUTPUT" | grep -q "no_probe_configured"; then
+        echo "⏭️  SKIP (no probe configured)"
+        echo "| ${id} | ${capability} | ${driver} | ⏭️  SKIP | — | — | no probe configured |" >> "$OUTPUT_FILE"
+        SKIP_COUNT=$(cat /tmp/pmedusa_skip_count 2>/dev/null || echo 0)
+      SKIP_COUNT=$((SKIP_COUNT + 1))
+      echo $SKIP_COUNT > /tmp/pmedusa_skip_count
         continue
     fi
 
     if [ "$PASS" = "True" ]; then
         echo "✅ PASS (${LATENCY}ms)"
+        PASS_COUNT=$(cat /tmp/pmedusa_pass_count 2>/dev/null || echo 0)
         PASS_COUNT=$((PASS_COUNT + 1))
+        echo $PASS_COUNT > /tmp/pmedusa_pass_count
+        TOTAL_LATENCY=$(cat /tmp/pmedusa_total_latency 2>/dev/null || echo 0)
         TOTAL_LATENCY=$(echo "$TOTAL_LATENCY + $LATENCY" | bc 2>/dev/null || echo "$TOTAL_LATENCY")
+        echo $TOTAL_LATENCY > /tmp/pmedusa_total_latency
         STATUS_ICON="✅"
     else
         echo "❌ FAIL (HTTP ${HTTP_CODE})"
-        FAIL_COUNT=$((FAIL_COUNT + 1))
+        FAIL_COUNT=$(cat /tmp/pmedusa_fail_count 2>/dev/null || echo 0)
+      FAIL_COUNT=$((FAIL_COUNT + 1))
+      echo $FAIL_COUNT > /tmp/pmedusa_fail_count
         STATUS_ICON="❌"
     fi
 
     echo "| ${id} | ${capability} | ${driver} | ${STATUS_ICON} ${PASS} | ${LATENCY}ms | ${BYTES} | ${OUTPUT} |" >> "$OUTPUT_FILE"
 done
+
+# Read counts back from subshell via temp files
+PASS_COUNT=$(cat /tmp/pmedusa_pass_count 2>/dev/null || echo 0)
+FAIL_COUNT=$(cat /tmp/pmedusa_fail_count 2>/dev/null || echo 0)
+SKIP_COUNT=$(cat /tmp/pmedusa_skip_count 2>/dev/null || echo 0)
+TOTAL_LATENCY=$(cat /tmp/pmedusa_total_latency 2>/dev/null || echo 0)
 
 echo ""
 echo "═════════════════════════════════════════════════════════════════════════════"

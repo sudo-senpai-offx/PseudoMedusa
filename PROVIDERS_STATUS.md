@@ -5,54 +5,51 @@ proven working via `POST /probe/{id}` using its built-in `probe_payload`.
 
 | Provider | Capability | Driver | Status | Latency | Bytes | Output |
 |----------|------------|--------|--------|---------|-------|--------|
-| finance.frankfurter | finance.fx | http | ✅ True | 3214.6ms | 70 | {"amount":1.0,"base":"USD","date":"2026-12-23","rates":{"EUR":0.9365}} |
-| local.libreoffice | doc.office2pdf | cli | ⏭️  SKIP | — | — | binary not installed |
-| translate.lingva-public | translate.text | http | ❌ False | 0ms | 0 |  |
-| translate.mymemory | translate.text | http | ❌ False | 1853.4ms | 196 | <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
-<html><head>
-<title>404 Not F |
-| pkg.crates-io | pkg.info | http | ❌ False | 15010.5ms | 0 |  |
-| render.qrserver | render.qr | http | ✅ True | 846.3ms | 10858 | <?xml version="1.0" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" ve |
-| local.7z | archive.extract | cli | ❌ False | 17.7ms | 0 | command: exit exit status: 2 stderr: ERROR: /tmp/pseudomedusa/3923433f-9ea9-48d3 |
+| archive.web | archive.save | http | ❌ False | 3060.215377ms | 232 | <!DOCTYPE HTML PUBLIC \ |
+| sec.osv | sec.cve | http | ❌ False | 343.34574499999997ms | 73 | {\ |
+| local.ollama | ai.complete | cli | ❌ False | 8.033024999999999ms | 0 | command: exit exit status: 7 stderr:  |
+| local.tesseract-ocr | ocr.extract | cli | ❌ False | 0ms | 0 |  |
+| finance.frankfurter | finance.fx | http | ✅ True | 268.39288300000004ms | 71 | {\ |
 | local.rembg | image.remove_bg | cli | ⏭️  SKIP | — | — | binary not installed |
-| local.pandoc-convert | doc.convert | cli | ❌ False | 0ms | 0 |  |
-| local.zbarimg | image.decode_qr | cli | ❌ False | 13.5ms | 0 | command: exit exit status: 1 stderr: ERROR: Unable to open file (/tmp/pseudomedu |
-| archive.web | archive.save | http | ⏭️  SKIP | — | — | binary not installed |
-| weather.open-meteo | weather.forecast | http | ✅ True | 781.2ms | 530 | {"latitude":52.506966,"longitude":13.39165,"generationtime_ms":0.111103057861328 |
-| local.magick-optimize | image.optimize | cli | ❌ False | 0ms | 0 |  |
-| burner.1secmail-public | burner.inbox | http | ❌ False | 0ms | 0 |  |
-| local.ffmpeg-audio | media.extract_audio | cli | ❌ False | 0ms | 0 |  |
-| local.yt-dlp-audio | media.extract_audio | cli | ❌ False | 0ms | 0 |  |
-| sec.osv | sec.cve | http | ❌ False | 3384.4ms | 73 | {"code":404,"message":"The current request is not defined by this API."} |
-| burner.privatebin-public | burner.paste | http | ❌ False | 0ms | 0 |  |
-| paste.rentry-cdp | burner.paste | cdp | ❌ False | 0ms | 0 |  |
-| maps.osrm-public | route.driving | http | ❌ False | 0ms | 0 |  |
-| wiki.rest | wiki.summary | http | ✅ True | 189.3ms | 2317 | {"type":"standard","title":"Artificial intelligence","displaytitle":"<span lang= |
+| diagrams.kroki | diagram.render | http | ❌ False | 0ms | 0 |  |
+| net.cloudflare-doh | net.inspect | http | ❌ False | 139.013434ms | 0 |  |
+| burner.0x0-st | burner.upload | http | ❌ False | 0ms | 0 |  |
+| translate.lingva-public | translate.text | http | ❌ False | 0ms | 0 |  |
+| translate.mymemory | translate.text | http | ❌ False | 3941.118047ms | 196 | <!DOCTYPE HTML PUBLIC \ |
 | web2md.jina-reader | web2md | http | ❌ False | 0ms | 0 |  |
 | web.dom-extract | web2md | cdp | ❌ False | 0ms | 0 |  |
-| local.qpdf-split | pdf.split | cli | ❌ False | 0ms | 0 |  |
+| maps.osrm-public | route.driving | http | ❌ False | 0ms | 0 |  |
+| local.7z | archive.extract | cli | ❌ False | 7.623828ms | 0 | command: exit exit status: 2 stderr: ERROR: /tmp/pseudomedusa/794ca2e2-001b-4ab9 |
+| code.piston-public | code.run | http | ❌ False | 0ms | 0 |  |
+| media.cobalt-public | media.extract | http | ❌ False | 0ms | 0 |  |
+| burner.privatebin-public | burner.paste | http | ❌ False | 0ms | 0 |  |
+| paste.rentry-cdp | burner.paste | cdp | ❌ False | 0ms | 0 |  |
+| pkg.crates-io | pkg.info | http | ✅ True | 5316.987773ms | 478598 | {\ |
+| local.ffmpeg-audio | media.extract_audio | cli | ❌ False | 0ms | 0 |  |
+| local.yt-dlp-audio | media.extract_audio | cli | ❌ False | 0ms | 0 |  |
 | search.searxng-public | search.web | http | ❌ False | 0ms | 0 |  |
 | search.jina-fallback | search.web | http | ❌ False | 0ms | 0 |  |
 | search.ddg-cdp | search.web | cdp | ❌ False | 0ms | 0 |  |
-| media.cobalt-public | media.extract | http | ❌ False | 0ms | 0 |  |
-| research.semanticscholar | research.papers | http | ⏭️  SKIP | — | — | binary not installed |
-| code.piston-public | code.run | http | ❌ False | 0ms | 0 |  |
 | docs.stirling-pdf-public | pdf.merge | http | ❌ False | 0ms | 0 |  |
-| net.cloudflare-doh | net.inspect | http | ❌ False | 137.0ms | 0 |  |
-| local.ollama | ai.complete | cli | ⏭️  SKIP | — | — | binary not installed |
-| diagrams.kroki | diagram.render | http | ❌ False | 0ms | 0 |  |
+| local.pandoc-convert | doc.convert | cli | ❌ False | 0ms | 0 |  |
 | maps.nominatim-public | geocode.reverse | http | ❌ False | 0ms | 0 |  |
-| burner.0x0-st | burner.upload | http | ❌ False | 0ms | 0 |  |
+| local.qpdf-split | pdf.split | cli | ❌ False | 0ms | 0 |  |
+| weather.open-meteo | weather.forecast | http | ✅ True | 871.236342ms | 529 | {\ |
+| render.qrserver | render.qr | http | ✅ True | 880.215917ms | 10858 | <?xml version=\ |
+| research.semanticscholar | research.papers | http | ❌ False | 670.989741ms | 22 | {\ |
 | local.whisper-cpp | audio.transcribe | cli | ⏭️  SKIP | — | — | binary not installed |
-| local.tesseract-ocr | ocr.extract | cli | ❌ False | 0ms | 0 |  |
+| local.magick-optimize | image.optimize | cli | ❌ False | 0ms | 0 |  |
+| local.libreoffice | doc.office2pdf | cli | ⏭️  SKIP | — | — | binary not installed |
+| local.zbarimg | image.decode_qr | cli | ❌ False | 8.823585ms | 0 | command: exit exit status: 1 stderr: ERROR: Unable to open file (/tmp/pseudomedu |
+| burner.1secmail-public | burner.inbox | http | ❌ False | 0ms | 0 |  |
+| wiki.rest | wiki.summary | http | ✅ True | 135.403211ms | 2317 | {\ |
 
 ## Summary
 
 - **Total providers:** 38
-- **Passed:** 0 ✅
-- **Failed:** 0 ❌
-- **Skipped (binary not installed):** 0 ⏭️
-- **Average latency:** N/Ams
+- **Passed:** 5 ✅
+- **Failed:** 30 ❌
+- **Skipped (binary not installed):** 3 ⏭️
+- **Average latency:** ?ms
 
-Generated on: 2026-12-23T17:32:10Z
+Generated on: 2026-12-24T19:08:58Z
