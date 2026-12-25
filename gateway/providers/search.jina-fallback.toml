@@ -15,3 +15,9 @@ headers = { "Accept" = "text/plain", "User-Agent" = "PseudoMedusa/0.1 (incognito
 timeout_ms = 30000
 ram_mb_estimate = 4
 client_first = false
+
+[probe]
+method = "GET"
+payload = "rust"
+expect_status = 200
+expect_contains = "rust"

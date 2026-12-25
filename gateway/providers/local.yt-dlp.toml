@@ -16,3 +16,10 @@ output_extension = "m4a"
 timeout_ms = 180000
 ram_mb_estimate = 150
 client_first = false
+
+[probe]
+method = "POST"
+payload = "https://example.com"
+expect_status = 200
+expect_contains = ""
+timeout_ms = 180000

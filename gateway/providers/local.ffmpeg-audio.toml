@@ -18,3 +18,10 @@ output_extension = "mp3"
 timeout_ms = 120000
 ram_mb_estimate = 120
 client_first = false
+
+[probe]
+method = "POST"
+payload = ""
+expect_status = 200
+expect_contains = ""
+timeout_ms = 120000

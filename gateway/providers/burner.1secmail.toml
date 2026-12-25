@@ -12,3 +12,9 @@ headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (inc
 timeout_ms = 20000
 ram_mb_estimate = 2
 client_first = false
+
+[probe]
+method = "GET"
+payload = "?action=getDomainList"
+expect_status = 200
+expect_contains = "1secmail"

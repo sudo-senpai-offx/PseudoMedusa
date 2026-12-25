@@ -15,3 +15,10 @@ output_extension = "pdf"
 timeout_ms = 60000
 ram_mb_estimate = 80
 client_first = false
+
+[probe]
+method = "POST"
+payload = "# Hello"
+expect_status = 200
+expect_contains = ""
+timeout_ms = 60000

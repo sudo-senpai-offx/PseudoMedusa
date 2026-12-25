@@ -13,3 +13,9 @@ headers = { "User-Agent" = "PseudoMedusa/0.1" }
 timeout_ms = 120000
 ram_mb_estimate = 16
 client_first = false
+
+[probe]
+method = "POST"
+payload = ""
+expect_status = 200
+expect_contains = ""

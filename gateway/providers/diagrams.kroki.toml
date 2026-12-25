@@ -12,3 +12,9 @@ headers = { "Content-Type" = "text/plain", "Accept" = "image/svg+xml, image/png,
 timeout_ms = 30000
 ram_mb_estimate = 4
 client_first = false
+
+[probe]
+method = "GET"
+payload = "mermaid/svg"
+expect_status = 200
+expect_contains = "svg"

@@ -13,3 +13,9 @@ headers = { "User-Agent" = "PseudoMedusa/0.1", "Accept" = "text/markdown" }
 timeout_ms = 60000
 ram_mb_estimate = 4
 client_first = false
+
+[probe]
+method = "GET"
+payload = "https://example.com"
+expect_status = 200
+expect_contains = "Example"

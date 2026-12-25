@@ -5,51 +5,51 @@ proven working via `POST /probe/{id}` using its built-in `probe_payload`.
 
 | Provider | Capability | Driver | Status | Latency | Bytes | Output |
 |----------|------------|--------|--------|---------|-------|--------|
-| archive.web | archive.save | http | ❌ False | 3060.215377ms | 232 | <!DOCTYPE HTML PUBLIC \ |
-| sec.osv | sec.cve | http | ❌ False | 343.34574499999997ms | 73 | {\ |
-| local.ollama | ai.complete | cli | ❌ False | 8.033024999999999ms | 0 | command: exit exit status: 7 stderr:  |
-| local.tesseract-ocr | ocr.extract | cli | ❌ False | 0ms | 0 |  |
-| finance.frankfurter | finance.fx | http | ✅ True | 268.39288300000004ms | 71 | {\ |
 | local.rembg | image.remove_bg | cli | ⏭️  SKIP | — | — | binary not installed |
-| diagrams.kroki | diagram.render | http | ❌ False | 0ms | 0 |  |
-| net.cloudflare-doh | net.inspect | http | ❌ False | 139.013434ms | 0 |  |
-| burner.0x0-st | burner.upload | http | ❌ False | 0ms | 0 |  |
-| translate.lingva-public | translate.text | http | ❌ False | 0ms | 0 |  |
-| translate.mymemory | translate.text | http | ❌ False | 3941.118047ms | 196 | <!DOCTYPE HTML PUBLIC \ |
+| maps.nominatim-public | geocode.reverse | http | ❌ False | 0ms | 0 |  |
+| maps.osrm-public | route.driving | http | ❌ False | 0ms | 0 |  |
+| local.zbarimg | image.decode_qr | cli | ❌ False | 10.610662999999999ms | 0 | command: exit exit status: 1 stderr: ERROR: Unable to open file (/tmp/pseudomedu |
 | web2md.jina-reader | web2md | http | ❌ False | 0ms | 0 |  |
 | web.dom-extract | web2md | cdp | ❌ False | 0ms | 0 |  |
-| maps.osrm-public | route.driving | http | ❌ False | 0ms | 0 |  |
-| local.7z | archive.extract | cli | ❌ False | 7.623828ms | 0 | command: exit exit status: 2 stderr: ERROR: /tmp/pseudomedusa/794ca2e2-001b-4ab9 |
-| code.piston-public | code.run | http | ❌ False | 0ms | 0 |  |
-| media.cobalt-public | media.extract | http | ❌ False | 0ms | 0 |  |
+| local.whisper-cpp | audio.transcribe | cli | ⏭️  SKIP | — | — | binary not installed |
+| wiki.rest | wiki.summary | http | ✅ True | 5143.938413ms | 2317 | {\ |
 | burner.privatebin-public | burner.paste | http | ❌ False | 0ms | 0 |  |
 | paste.rentry-cdp | burner.paste | cdp | ❌ False | 0ms | 0 |  |
-| pkg.crates-io | pkg.info | http | ✅ True | 5316.987773ms | 478598 | {\ |
+| burner.0x0-st | burner.upload | http | ❌ False | 0ms | 0 |  |
+| media.cobalt-public | media.extract | http | ❌ False | 0ms | 0 |  |
+| render.qrserver | render.qr | http | ✅ True | 3813.323916ms | 10858 | <?xml version=\ |
+| finance.frankfurter | finance.fx | http | ✅ True | 3164.1829549999998ms | 71 | {\ |
+| sec.osv | sec.cve | http | ❌ False | 359.948078ms | 73 | {\ |
+| weather.open-meteo | weather.forecast | http | ✅ True | 789.396842ms | 524 | {\ |
+| local.magick-optimize | image.optimize | cli | ❌ False | 0ms | 0 |  |
+| local.libreoffice | doc.office2pdf | cli | ⏭️  SKIP | — | — | binary not installed |
+| local.ollama | ai.complete | cli | ❌ False | 7.223365ms | 0 | command: exit exit status: 7 stderr:  |
+| docs.stirling-pdf-public | pdf.merge | http | ❌ False | 0ms | 0 |  |
+| translate.lingva-public | translate.text | http | ❌ False | 0ms | 0 |  |
+| translate.mymemory | translate.text | http | ❌ False | 3984.216472ms | 196 | <!DOCTYPE HTML PUBLIC \ |
+| local.qpdf-split | pdf.split | cli | ❌ False | 0ms | 0 |  |
+| net.cloudflare-doh | net.inspect | http | ❌ False | 15014.26984ms | 0 | error sending request for url (https://cloudflare-dns.com//dns-query?name=exampl |
+| burner.1secmail-public | burner.inbox | http | ❌ False | 0ms | 0 |  |
+| local.tesseract-ocr | ocr.extract | cli | ❌ False | 0ms | 0 |  |
+| code.piston-public | code.run | http | ❌ False | 0ms | 0 |  |
+| local.pandoc-convert | doc.convert | cli | ❌ False | 0ms | 0 |  |
+| diagrams.kroki | diagram.render | http | ❌ False | 0ms | 0 |  |
+| pkg.crates-io | pkg.info | http | ❌ False | 15016.854129000001ms | 0 | error sending request for url (https://crates.io//api/v1/crates/serde) |
 | local.ffmpeg-audio | media.extract_audio | cli | ❌ False | 0ms | 0 |  |
 | local.yt-dlp-audio | media.extract_audio | cli | ❌ False | 0ms | 0 |  |
+| archive.web | archive.save | http | ❌ False | 1981.748963ms | 207 | <!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1 |
 | search.searxng-public | search.web | http | ❌ False | 0ms | 0 |  |
 | search.jina-fallback | search.web | http | ❌ False | 0ms | 0 |  |
 | search.ddg-cdp | search.web | cdp | ❌ False | 0ms | 0 |  |
-| docs.stirling-pdf-public | pdf.merge | http | ❌ False | 0ms | 0 |  |
-| local.pandoc-convert | doc.convert | cli | ❌ False | 0ms | 0 |  |
-| maps.nominatim-public | geocode.reverse | http | ❌ False | 0ms | 0 |  |
-| local.qpdf-split | pdf.split | cli | ❌ False | 0ms | 0 |  |
-| weather.open-meteo | weather.forecast | http | ✅ True | 871.236342ms | 529 | {\ |
-| render.qrserver | render.qr | http | ✅ True | 880.215917ms | 10858 | <?xml version=\ |
-| research.semanticscholar | research.papers | http | ❌ False | 670.989741ms | 22 | {\ |
-| local.whisper-cpp | audio.transcribe | cli | ⏭️  SKIP | — | — | binary not installed |
-| local.magick-optimize | image.optimize | cli | ❌ False | 0ms | 0 |  |
-| local.libreoffice | doc.office2pdf | cli | ⏭️  SKIP | — | — | binary not installed |
-| local.zbarimg | image.decode_qr | cli | ❌ False | 8.823585ms | 0 | command: exit exit status: 1 stderr: ERROR: Unable to open file (/tmp/pseudomedu |
-| burner.1secmail-public | burner.inbox | http | ❌ False | 0ms | 0 |  |
-| wiki.rest | wiki.summary | http | ✅ True | 135.403211ms | 2317 | {\ |
+| research.semanticscholar | research.papers | http | ❌ False | 754.320762ms | 22 | {\ |
+| local.7z | archive.extract | cli | ❌ False | 6.674837999999999ms | 0 | command: exit exit status: 2 stderr: ERROR: /tmp/pseudomedusa/4fb1bc7a-3bcc-48e6 |
 
 ## Summary
 
 - **Total providers:** 38
-- **Passed:** 5 ✅
-- **Failed:** 30 ❌
+- **Passed:** 4 ✅
+- **Failed:** 31 ❌
 - **Skipped (binary not installed):** 3 ⏭️
 - **Average latency:** ?ms
 
-Generated on: 2026-12-24T19:08:58Z
+Generated on: 2026-12-25T19:27:41Z

@@ -19,3 +19,10 @@ output_extension = "webp"
 timeout_ms = 60000
 ram_mb_estimate = 60
 client_first = false
+
+[probe]
+method = "POST"
+payload = ""
+expect_status = 200
+expect_contains = ""
+timeout_ms = 60000

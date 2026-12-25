@@ -13,6 +13,13 @@ timeout_ms = 30000
 ram_mb_estimate = 60
 client_first = false
 
+[probe]
+method = "POST"
+payload = "{\"q\":\"test\"}"
+expect_status = 200
+expect_contains = "test"
+timeout_ms = 30000
+
 [cdp_recipe]
 steps = [
   { action = "wait_selector", selector = "#search_form_input_homepage" },

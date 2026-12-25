@@ -14,3 +14,9 @@ headers = { "Content-Type" = "application/json", "Accept" = "application/json" }
 timeout_ms = 20000
 ram_mb_estimate = 4
 client_first = false
+
+[probe]
+method = "POST"
+payload = "test"
+expect_status = 200
+expect_contains = ""

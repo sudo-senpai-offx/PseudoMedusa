@@ -13,3 +13,9 @@ headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (inc
 timeout_ms = 20000
 ram_mb_estimate = 2
 client_first = false
+
+[probe]
+method = "GET"
+payload = "/route/v1/driving/13.39165,52.506966;13.40165,52.516966?overview=false"
+expect_status = 200
+expect_contains = "routes"

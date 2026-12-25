@@ -13,3 +13,9 @@ headers = { "Content-Type" = "application/json", "Accept" = "application/json" }
 timeout_ms = 30000
 ram_mb_estimate = 8
 client_first = false
+
+[probe]
+method = "POST"
+payload = "{\"language\":\"python\",\"code\":\"print(1)\"}"
+expect_status = 200
+expect_contains = "1"

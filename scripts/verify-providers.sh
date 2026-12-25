@@ -106,7 +106,7 @@ for p in data['providers']:
 
     # Check for SKIP_UNINSTALLED (CLI binary not installed)
     OUTPUT_LOWER=$(echo "$OUTPUT" | tr '[:upper:]' '[:lower:]')
-    if echo "$OUTPUT_LOWER" | grep -q "not found\|command not found\|no such file\|executable not found\|skipped\|skip_uninstalled"; then
+    if echo "$OUTPUT_LOWER" | grep -q "command not found\|no such file or directory\|executable not found\|skip_uninstalled"; then
         echo "⏭️  SKIP (binary not installed)"
         echo "| ${id} | ${capability} | ${driver} | ⏭️  SKIP | — | — | binary not installed |" >> "$OUTPUT_FILE"
         SKIP_COUNT=$(cat /tmp/pmedusa_skip_count 2>/dev/null || echo 0)

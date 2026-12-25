@@ -13,6 +13,13 @@ timeout_ms = 60000
 ram_mb_estimate = 80
 client_first = false
 
+[probe]
+method = "POST"
+payload = "{\"url\":\"https://example.com\"}"
+expect_status = 200
+expect_contains = "Example"
+timeout_ms = 60000
+
 [cdp_recipe]
 steps = [
   { action = "wait_selector", selector = "body" },

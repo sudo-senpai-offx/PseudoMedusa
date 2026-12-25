@@ -17,3 +17,10 @@ output_extension = "txt"
 timeout_ms = 120000
 ram_mb_estimate = 100
 client_first = false
+
+[probe]
+method = "POST"
+payload = ""
+expect_status = 200
+expect_contains = ""
+timeout_ms = 120000

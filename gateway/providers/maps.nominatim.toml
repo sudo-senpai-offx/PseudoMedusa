@@ -14,3 +14,9 @@ headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (con
 timeout_ms = 20000
 ram_mb_estimate = 2
 client_first = false
+
+[probe]
+method = "GET"
+payload = "/reverse?lat=52.506966&lon=13.39165&format=json"
+expect_status = 200
+expect_contains = "address"
