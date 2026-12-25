@@ -7,7 +7,7 @@ trust_tier = "incognito"
 # Public demo server: https://router.project-osrm.org/
 base_urls = ["https://router.project-osrm.org/"]
 
-endpoints = { "route.driving" = "/route/v1/diving/{lon1},{lat1};{lon2},{lat2}?overview=false" }
+endpoints = { "route.driving" = "/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=false" }
 
 headers = { "Accept" = "application/json", "User-Agent" = "PseudoMedusa/0.1 (incognito)" }
 timeout_ms = 20000

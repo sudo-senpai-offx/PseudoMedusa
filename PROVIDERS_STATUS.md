@@ -5,51 +5,51 @@ proven working via `POST /probe/{id}` using its built-in `probe_payload`.
 
 | Provider | Capability | Driver | Status | Latency | Bytes | Output |
 |----------|------------|--------|--------|---------|-------|--------|
-| local.qpdf-split | pdf.split | cli | ❌ False | 10.494249ms | 0 | command: exit exit status: 2 stderr: WARNING: /tmp/pseudomedusa/ada96f7b-dc6e-4c |
-| wiki.rest | wiki.summary | http | ✅ True | 8141.018007ms | 2317 | {\ |
-| local.rembg | image.remove_bg | cli | ⏭️  SKIP | — | — | binary not installed |
-| local.ollama | ai.complete | cli | ❌ False | 8.065717ms | 0 | command: exit exit status: 7 stderr:  |
-| local.pandoc-convert | doc.convert | cli | ⏭️  SKIP | — | — | binary not installed |
-| local.tesseract-ocr | ocr.extract | cli | ❌ False | 140.08234ms | 0 | command: exit exit status: 1 stderr: Error in findFileFormatStream: truncated fi |
-| local.zbarimg | image.decode_qr | cli | ❌ False | 12.635212999999998ms | 0 | command: exit exit status: 1 stderr: ERROR: Unable to open file (/tmp/pseudomedu |
-| pkg.crates-io | pkg.info | http | ✅ True | 5153.726151ms | 478598 | {\ |
-| burner.privatebin-public | burner.paste | http | ❌ False | 186.653009ms | 4997 | <!DOCTYPE html><html lang=\ |
-| paste.rentry-cdp | burner.paste | cdp | ❌ False | 0.024847ms | 0 | probe not supported for driver: cdp |
-| net.cloudflare-doh | net.inspect | http | ❌ False | 133.40739ms | 0 |  |
-| maps.osrm-public | route.driving | http | ❌ False | 20013.174063000002ms | 0 | error sending request for url (https://router.project-osrm.org//route/v1/diving/ |
-| web2md.jina-reader | web2md | http | ❌ False | 60019.521745ms | 0 | error sending request for url (https://r.jina.ai/https://example.com) |
-| web.dom-extract | web2md | cdp | ❌ False | 0.013516ms | 0 | probe not supported for driver: cdp |
-| weather.open-meteo | weather.forecast | http | ✅ True | 800.361705ms | 530 | {\ |
-| docs.stirling-pdf-public | pdf.merge | http | ❌ False | 38.67468ms | 0 | error sending request for url (https://stirling.example.com//v1/merge) |
-| research.semanticscholar | research.papers | http | ❌ False | 30019.501005ms | 0 | error sending request for url (https://api.semanticscholar.org//graph/v1/paper/s |
-| local.libreoffice | doc.office2pdf | cli | ⏭️  SKIP | — | — | binary not installed |
-| code.piston-public | code.run | http | ❌ False | 30013.54493ms | 0 | error sending request for url (https://emkc.org/api/?/v2/piston/execute={%22lang |
-| local.ffmpeg-audio | media.extract_audio | cli | ❌ False | 92.835228ms | 0 | command: exit exit status: 183 stderr: [in#0 @ 0x5567e7c9cac0] Error opening inp |
-| local.yt-dlp-audio | media.extract_audio | cli | ❌ False | 2958.428281ms | 0 | command: exit exit status: 1 stderr: ERROR: [generic] '' is not a valid URL |
-| finance.frankfurter | finance.fx | http | ✅ True | 400.439747ms | 71 | {\ |
-| translate.lingva-public | translate.text | http | ❌ False | 20015.74487ms | 0 | error sending request for url (https://lingva.ml//api/v1//api/v1/en/es/hello//ap |
-| translate.mymemory | translate.text | http | ❌ False | 3920.6094289999996ms | 196 | <!DOCTYPE HTML PUBLIC \ |
-| media.cobalt-public | media.extract | http | ❌ False | 35.337115000000004ms | 0 | error sending request for url (https://cobalt.example.com/?/api/json={%22url%22: |
-| archive.web | archive.save | http | ❌ False | 670.406132ms | 232 | <!DOCTYPE HTML PUBLIC \ |
-| maps.nominatim-public | geocode.reverse | http | ❌ False | 20021.96825ms | 0 | error sending request for url (https://nominatim.openstreetmap.org//reverse?lat= |
-| diagrams.kroki | diagram.render | http | ✅ True | 502.21039ms | 59046 | <!DOCTYPE html>\n<html lang=\ |
-| local.whisper-cpp | audio.transcribe | cli | ⏭️  SKIP | — | — | binary not installed |
-| local.magick-optimize | image.optimize | cli | ❌ False | 15.54102ms | 0 | command: exit exit status: 1 stderr: magick: no decode delegate for this image f |
-| sec.osv | sec.cve | http | ❌ False | 3364.457829ms | 73 | {\ |
-| render.qrserver | render.qr | http | ✅ True | 791.8888539999999ms | 10858 | <?xml version=\ |
-| burner.1secmail-public | burner.inbox | http | ❌ False | 8423.039368ms | 0 | error sending request for url (https://www.1secmail.com/api/v1/?action=getMessag |
-| search.searxng-public | search.web | http | ❌ False | 3624.632989ms | 17 | Too Many Requests |
-| search.jina-fallback | search.web | http | ❌ False | 3362.575902ms | 195 | AuthenticationRequiredError: Authentication is required to use this endpoint. Pl |
-| search.ddg-cdp | search.web | cdp | ❌ False | 0.029625ms | 0 | probe not supported for driver: cdp |
-| burner.0x0-st | burner.upload | http | ❌ False | 4448.315146ms | 150 | uploads disabled because it’s been almost nothing but AI botnet spam for the pas |
-| local.7z | archive.extract | cli | ❌ False | 6.415335000000001ms | 0 | command: exit exit status: 2 stderr: ERROR: /tmp/pseudomedusa/abb145f7-2a6f-48c8 |
+| local.qpdf-split | pdf.split | cli | ❌ False | 6.668598ms | 0 | command: exit exit status: 2 stderr: WARNING: /tmp/pseudomedusa/47b6d17d-9a81-46 |
+| wiki.rest | wiki.summary | http | ✅ True | 422.177806ms | 2317 | {\ |
+| local.rembg | image.remove_bg | cli | ❌ False | 0.27592099999999997ms | 0 | io: No such file or directory (os error 2) |
+| local.ollama | ai.complete | cli | ❌ False | 4.91014ms | 0 | command: exit exit status: 7 stderr:  |
+| local.pandoc-convert | doc.convert | cli | ❌ False | 0.295898ms | 0 | io: No such file or directory (os error 2) |
+| local.tesseract-ocr | ocr.extract | cli | ❌ False | 91.430926ms | 0 | command: exit exit status: 1 stderr: Error in findFileFormatStream: truncated fi |
+| local.zbarimg | image.decode_qr | cli | ❌ False | 5.9074480000000005ms | 0 | command: exit exit status: 1 stderr: ERROR: Unable to open file (/tmp/pseudomedu |
+| pkg.crates-io | pkg.info | http | ✅ True | 8763.18379ms | 478598 | {\ |
+| burner.privatebin-public | burner.paste | http | ❌ False | 756.94443ms | 4995 | <!DOCTYPE html><html lang=\ |
+| paste.rentry-cdp | burner.paste | cdp | ❌ False | 0.010740000000000001ms | 0 | probe not supported for driver: cdp |
+| net.cloudflare-doh | net.inspect | http | ❌ False | 235.889555ms | 0 |  |
+| maps.osrm-public | route.driving | http | ❌ False | 1408.194609ms | 88 | {\ |
+| web2md.jina-reader | web2md | http | ✅ True | 690.2700470000001ms | 374 | Title: Example Domain\n\nURL Source: https://example.com/\n\nPublished Time: Thu |
+| web.dom-extract | web2md | cdp | ❌ False | 0.009458ms | 0 | probe not supported for driver: cdp |
+| weather.open-meteo | weather.forecast | http | ✅ True | 1480.04187ms | 531 | {\ |
+| docs.stirling-pdf-public | pdf.merge | http | ❌ False | 15.61576ms | 0 | error sending request for url (https://stirling.example.com//v1/merge) |
+| research.semanticscholar | research.papers | http | ❌ False | 3593.277042ms | 22 | {\ |
+| local.libreoffice | doc.office2pdf | cli | ❌ False | 453.970082ms | 0 | io: No such file or directory (os error 2) |
+| code.piston-public | code.run | http | ❌ False | 3917.52106ms | 4605 | <!doctype html>\n<html lang=\ |
+| local.ffmpeg-audio | media.extract_audio | cli | ❌ False | 51.749647ms | 0 | command: exit exit status: 183 stderr: [in#0 @ 0x55917d8bfac0] Error opening inp |
+| local.yt-dlp-audio | media.extract_audio | cli | ❌ False | 1994.241375ms | 0 | command: exit exit status: 1 stderr: ERROR: [generic] '' is not a valid URL |
+| finance.frankfurter | finance.fx | http | ✅ True | 3263.5851430000002ms | 71 | {\ |
+| translate.lingva-public | translate.text | http | ❌ False | 378.39658199999997ms | 5289 | <!DOCTYPE html><html lang=\ |
+| translate.mymemory | translate.text | http | ❌ False | 952.245379ms | 196 | <!DOCTYPE HTML PUBLIC \ |
+| media.cobalt-public | media.extract | http | ❌ False | 15.742078ms | 0 | error sending request for url (https://cobalt.example.com/?/api/json={%22url%22: |
+| archive.web | archive.save | http | ❌ False | 1299.874094ms | 207 | <!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1 |
+| maps.nominatim-public | geocode.reverse | http | ❌ False | 4678.288947ms | 75 | Access denied. See https://operations.osmfoundation.org/policies/nominatim/ |
+| diagrams.kroki | diagram.render | http | ✅ True | 4476.51287ms | 59046 | <!DOCTYPE html>\n<html lang=\ |
+| local.whisper-cpp | audio.transcribe | cli | ❌ False | 1474.306986ms | 0 | io: No such file or directory (os error 2) |
+| local.magick-optimize | image.optimize | cli | ❌ False | 8.804841000000001ms | 0 | command: exit exit status: 1 stderr: magick: no decode delegate for this image f |
+| sec.osv | sec.cve | http | ❌ False | 428.44461900000005ms | 73 | {\ |
+| render.qrserver | render.qr | http | ✅ True | 4069.693601ms | 10858 | <?xml version=\ |
+| burner.1secmail-public | burner.inbox | http | ❌ False | 486.202735ms | 0 | error sending request for url (https://www.1secmail.com/api/v1/?action=getMessag |
+| search.searxng-public | search.web | http | ❌ False | 688.304438ms | 17 | Too Many Requests |
+| search.jina-fallback | search.web | http | ❌ False | 3666.519015ms | 195 | AuthenticationRequiredError: Authentication is required to use this endpoint. Pl |
+| search.ddg-cdp | search.web | cdp | ❌ False | 0.009498ms | 0 | probe not supported for driver: cdp |
+| burner.0x0-st | burner.upload | http | ❌ False | 951.361656ms | 150 | uploads disabled because it’s been almost nothing but AI botnet spam for the pas |
+| local.7z | archive.extract | cli | ❌ False | 5.326067999999999ms | 0 | command: exit exit status: 2 stderr: ERROR: /tmp/pseudomedusa/1bcd8697-2e6f-4f43 |
 
 ## Summary
 
 - **Total providers:** 38
-- **Passed:** 6 ✅
-- **Failed:** 28 ❌
-- **Skipped (binary not installed):** 4 ⏭️
-- **Average latency:** ?ms
+- **Passed:** 7 ✅
+- **Failed:** 31 ❌
+- **Skipped (binary not installed):** 0 ⏭️
+- **Average latency:** 3309.4ms
 
-Generated on: 2026-12-25T19:43:59Z
+Generated on: 2026-12-25T21:08:43Z

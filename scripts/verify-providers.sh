@@ -131,7 +131,7 @@ for p in data['providers']:
         PASS_COUNT=$((PASS_COUNT + 1))
         echo $PASS_COUNT > /tmp/pmedusa_pass_count
         TOTAL_LATENCY=$(cat /tmp/pmedusa_total_latency 2>/dev/null || echo 0)
-        TOTAL_LATENCY=$(echo "$TOTAL_LATENCY + $LATENCY" | bc 2>/dev/null || echo "$TOTAL_LATENCY")
+        TOTAL_LATENCY=$(echo "$TOTAL_LATENCY $LATENCY" | awk '{printf "%.1f", $1+$2}' 2>/dev/null || echo "$TOTAL_LATENCY")
         echo $TOTAL_LATENCY > /tmp/pmedusa_total_latency
         STATUS_ICON="✅"
     else
@@ -155,7 +155,7 @@ echo ""
 echo "═════════════════════════════════════════════════════════════════════════════"
 echo " Results: ${PASS_COUNT} passed, ${FAIL_COUNT} failed, ${SKIP_COUNT} skipped out of ${PROVIDER_COUNT} providers"
 if [ "$PASS_COUNT" -gt 0 ]; then
-    AVG_LATENCY=$(echo "scale=1; $TOTAL_LATENCY / $PASS_COUNT" | bc 2>/dev/null || echo "?")
+    AVG_LATENCY=$(echo "$TOTAL_LATENCY $PASS_COUNT" | awk '{printf "%.1f", $1/$2}' 2>/dev/null || echo "?")
     echo " Average latency: ${AVG_LATENCY}ms"
 fi
 echo "═════════════════════════════════════════════════════════════════════════════"
