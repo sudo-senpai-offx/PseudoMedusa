@@ -13,6 +13,7 @@
 
 const CACHE_NAME = "pseudomedusa-v0.4.0";
 const SHELL_ASSETS = [
+  "/",
   "/manifest.webmanifest",
   "/sw.js",
   "/icons/icon-192.png",
