@@ -1148,8 +1148,12 @@ async fn auth_middleware(
 
     // Skip auth for PWA shell assets and health endpoint — these must load
     // before a bearer token is entered (installable PWA, service worker, icons).
+    // The storefront root ("/") is also public — it contains the settings drawer
+    // where the bearer token is entered. All gateway API endpoints
+    // (/run/* /probe/* /manifests /pipeline /metrics) stay auth-gated.
     let path = request.uri().path();
-    if path == "/health"
+    if path == "/"
+        || path == "/health"
         || path == "/manifest.webmanifest"
         || path == "/sw.js"
         || path.starts_with("/icons/")
