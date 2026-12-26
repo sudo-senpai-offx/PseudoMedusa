@@ -5,47 +5,46 @@ proven working via `POST /probe/{id}` using its built-in `probe_payload`.
 
 | Provider | Capability | Driver | Status | Latency | Bytes | Output |
 |----------|------------|--------|--------|---------|-------|--------|
-| burner.privatebin-public | burner.paste | http | ❌ False | 178.53387800000002ms | 4997 | <!DOCTYPE html><html lang=\ |
-| paste.rentry-cdp | burner.paste | cdp | ❌ False | 0ms | 0 |  |
-| translate.lingva-public | translate.text | http | ❌ False | 3174.254246ms | 5293 | <!DOCTYPE html><html lang=\ |
-| translate.mymemory | translate.text | http | ❌ False | 4074.83719ms | 196 | <!DOCTYPE HTML PUBLIC \ |
-| local.zbarimg | image.decode_qr | cli | ✅ True | 21.763835ms | 20 | https://example.com\n |
-| local.whisper-cpp | audio.transcribe | cli | ❌ False | 1742.685664ms | 0 | io: No such file or directory (os error 2) |
-| render.qrserver | render.qr | http | ✅ True | 801.440652ms | 10858 | <?xml version=\ |
-| maps.nominatim-public | geocode.reverse | http | ❌ False | 20011.209359999997ms | 0 | error sending request for url (https://nominatim.openstreetmap.org//reverse?lat= |
-| local.rembg | image.remove_bg | cli | ⏭️  SKIP | — | — | binary not installed |
-| archive.web | archive.save | http | ❌ False | 5662.547605000001ms | 207 | <!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1 |
-| wiki.rest | wiki.summary | http | ✅ True | 165.133665ms | 2317 | {\ |
-| weather.open-meteo | weather.forecast | http | ✅ True | 843.364594ms | 530 | {\ |
-| local.yt-dlp-audio | media.extract_audio | cli | ✅ True | 1862.3594589999998ms | 11 | 2026.12.12\n |
-| local.ffmpeg-audio | media.extract_audio | cli | ✅ True | 93.534274ms | 4387 | ID3\u0004\u0000\u0000\u0000\u0000\u0000#TSSE\u0000\u0000\u0000\u000f\u0000\u0000 |
-| search.searxng-public | search.web | http | ❌ False | 3623.999276ms | 17 | Too Many Requests |
-| search.ddg-cdp | search.web | cdp | ❌ False | 0ms | 0 |  |
-| diagrams.kroki | diagram.render | http | ✅ True | 4147.157866ms | 59046 | <!DOCTYPE html>\n<html lang=\ |
-| local.ollama | ai.complete | cli | ❌ False | 6.611701ms | 0 | command: exit exit status: 7 stderr:  |
-| local.qpdf-split | pdf.split | cli | ✅ True | 12.772667ms | 562 | %PDF-1.4\n%����\n1 0 obj\n<< /Pages 2 0 R /Type /Catalog >>\nendobj\n2 0 obj\n<< |
-| research.semanticscholar | research.papers | http | ❌ False | 358.40301200000005ms | 22 | {\ |
-| local.magick-optimize | image.optimize | cli | ✅ True | 12.953444999999999ms | 106 | RIFFb\u0000\u0000\u0000WEBPVP8 V\u0000\u0000\u0000\u0010\u0006\u0000�\u0001*d\u0 |
-| pkg.crates-io | pkg.info | http | ✅ True | 5144.553706ms | 478598 | {\ |
-| code.piston-public | code.run | http | ❌ False | 3489.804475ms | 4605 | <!doctype html>\n<html lang=\ |
-| local.libreoffice | doc.office2pdf | cli | ✅ True | 474.068212ms | 11804 | %PDF-1.7\n%äüöß\n2 0 obj\n<</Length 3 0 R/Filter/FlateDecode>>\nstream\nx�-�M\u0 |
-| maps.osrm-public | route.driving | http | ❌ False | 837.5898010000001ms | 88 | {\ |
-| finance.frankfurter | finance.fx | http | ✅ True | 5220.321572ms | 71 | {\ |
-| local.tesseract-ocr | ocr.extract | cli | ✅ True | 159.144058ms | 12 | HELLO WORLD\n |
-| sec.osv | sec.cve | http | ❌ False | 5417.627682ms | 73 | {\ |
-| local.7z | archive.extract | cli | ✅ True | 6.230259ms | 716 | \n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\n 64-bit  |
-| net.cloudflare-doh | net.inspect | http | ❌ False | 194.656336ms | 0 |  |
-| web2md.jina-reader | web2md | http | ✅ True | 8692.31579ms | 1465 | Title: Example Domain\n\nURL Source: https://example.com/\n\nPublished Time: Wed |
-| web.dom-extract | web2md | cdp | ❌ False | 0ms | 0 |  |
-| burner.1secmail-public | burner.inbox | http | ❌ False | 420.54371299999997ms | 0 | error sending request for url (https://www.1secmail.com/api/v1/?action=getMessag |
+| net.cloudflare-doh | net.inspect | http | ❌ False | 131.96977900000002ms | 0 |  |
+| local.tesseract-ocr | ocr.extract | cli | ✅ True | 237.69548200000003ms | 12 | HELLO WORLD\n |
+| archive.web | archive.save | http | ❌ False | 5634.797857ms | 207 | <!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1 |
 | local.pandoc-convert | doc.convert | cli | ⏭️  SKIP | — | — | binary not installed |
+| local.zbarimg | image.decode_qr | cli | ✅ True | 23.311451ms | 20 | https://example.com\n |
+| local.ollama | ai.complete | cli | ❌ False | 6.1123460000000005ms | 0 | command: exit exit status: 7 stderr:  |
+| translate.lingva-public | translate.text | http | ❌ False | 3514.193839ms | 5292 | <!DOCTYPE html><html lang=\ |
+| translate.mymemory | translate.text | http | ❌ False | 20014.107207999998ms | 0 | error sending request for url (https://translated.net/translation_rest/?langpair |
+| weather.open-meteo | weather.forecast | http | ✅ True | 880.01328ms | 531 | {\ |
+| burner.1secmail-public | burner.inbox | http | ❌ False | 8521.079285999998ms | 0 | error sending request for url (https://www.1secmail.com/api/v1/?action=getMessag |
+| maps.nominatim-public | geocode.reverse | http | ❌ False | 9933.280758ms | 75 | Access denied. See https://operations.osmfoundation.org/policies/nominatim/ |
+| pkg.crates-io | pkg.info | http | ✅ True | 2229.6524080000004ms | 478598 | {\ |
+| web.dom-extract | web2md | cdp | ❌ False | 0ms | 0 |  |
+| code.piston-public | code.run | http | ❌ False | 1142.876741ms | 4605 | <!doctype html>\n<html lang=\ |
+| research.semanticscholar | research.papers | http | ❌ False | 20030.255303ms | 0 | error sending request for url (https://api.semanticscholar.org//graph/v1/paper/s |
+| local.libreoffice | doc.office2pdf | cli | ✅ True | 673.8577409999999ms | 11804 | %PDF-1.7\n%äüöß\n2 0 obj\n<</Length 3 0 R/Filter/FlateDecode>>\nstream\nx�-�M\u0 |
+| diagrams.kroki | diagram.render | http | ✅ True | 1320.876702ms | 59046 | <!DOCTYPE html>\n<html lang=\ |
+| local.yt-dlp-audio | media.extract_audio | cli | ✅ True | 2104.63559ms | 11 | 2026.12.12\n |
+| local.ffmpeg-audio | media.extract_audio | cli | ✅ True | 192.73406500000002ms | 4387 | ID3\u0004\u0000\u0000\u0000\u0000\u0000#TSSE\u0000\u0000\u0000\u000f\u0000\u0000 |
+| local.qpdf-split | pdf.split | cli | ✅ True | 14.541905000000002ms | 562 | %PDF-1.4\n%����\n1 0 obj\n<< /Pages 2 0 R /Type /Catalog >>\nendobj\n2 0 obj\n<< |
+| search.searxng-public | search.web | http | ❌ False | 1239.991195ms | 17 | Too Many Requests |
+| search.ddg-cdp | search.web | cdp | ❌ False | 0ms | 0 |  |
+| sec.osv | sec.cve | http | ❌ False | 20016.175454ms | 0 | error sending request for url (https://api.osv.dev/?/v1/query={%22package%22:{%2 |
+| burner.privatebin-public | burner.paste | http | ❌ False | 326.523053ms | 4997 | <!DOCTYPE html><html lang=\ |
+| paste.rentry-cdp | burner.paste | cdp | ❌ False | 0ms | 0 |  |
+| finance.frankfurter | finance.fx | http | ✅ True | 5271.7302119999995ms | 71 | {\ |
+| local.rembg | image.remove_bg | cli | ⏭️  SKIP | — | — | binary not installed |
+| local.magick-optimize | image.optimize | cli | ✅ True | 22.544173ms | 106 | RIFFb\u0000\u0000\u0000WEBPVP8 V\u0000\u0000\u0000\u0010\u0006\u0000�\u0001*d\u0 |
+| local.whisper-cpp | audio.transcribe | cli | ❌ False | 1710.1158970000001ms | 0 | io: No such file or directory (os error 2) |
+| local.7z | archive.extract | cli | ✅ True | 11.294669ms | 716 | \n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\n 64-bit  |
+| maps.osrm-public | route.driving | http | ❌ False | 20012.529821ms | 0 | error sending request for url (https://router.project-osrm.org//route/v1/driving |
+| render.qrserver | render.qr | http | ✅ True | 852.189914ms | 10858 | <?xml version=\ |
+| wiki.rest | wiki.summary | http | ✅ True | 3174.287352ms | 2317 | {\ |
 
 ## Summary
 
-- **Total providers:** 34
-- **Passed:** 15 ✅
+- **Total providers:** 33
+- **Passed:** 14 ✅
 - **Failed:** 17 ❌
 - **Skipped (binary not installed):** 2 ⏭️
-- **Average latency:** 1843.8ms
+- **Average latency:** 1215.0ms
 
-Generated on: 2026-12-26T10:48:18Z
+Generated on: 2026-12-26T15:37:47Z
