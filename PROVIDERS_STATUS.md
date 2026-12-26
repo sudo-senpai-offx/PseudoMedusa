@@ -5,48 +5,47 @@ proven working via `POST /probe/{id}` using its built-in `probe_payload`.
 
 | Provider | Capability | Driver | Status | Latency | Bytes | Output |
 |----------|------------|--------|--------|---------|-------|--------|
-| net.cloudflare-doh | net.inspect | http | ❌ False | 144.911552ms | 0 |  |
-| search.searxng-public | search.web | http | ❌ False | 20011.308407ms | 0 | error sending request for url (https://shrt.win//search?q=/search?q=rust&format= |
-| search.jina-fallback | search.web | http | ❌ False | 30012.279356ms | 0 | error sending request for url (https://s.jina.ai/rust) |
-| search.ddg-cdp | search.web | cdp | ❌ False | 0ms | 0 |  |
-| finance.frankfurter | finance.fx | http | ❌ False | 20014.112981000002ms | 0 | error sending request for url (https://api.frankfurter.dev/v1/latest?base=USD&sy |
-| local.whisper-cpp | audio.transcribe | cli | ❌ False | 1940.410476ms | 0 | io: No such file or directory (os error 2) |
-| archive.web | archive.save | http | ❌ False | 5087.463269ms | 207 | <!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1 |
-| maps.osrm-public | route.driving | http | ❌ False | 4021.5223690000003ms | 88 | {\ |
-| weather.open-meteo | weather.forecast | http | ✅ True | 820.835333ms | 532 | {\ |
-| maps.nominatim-public | geocode.reverse | http | ❌ False | 1495.1382959999999ms | 75 | Access denied. See https://operations.osmfoundation.org/policies/nominatim/ |
-| local.rembg | image.remove_bg | cli | ❌ False | 0.9625509999999999ms | 0 | io: No such file or directory (os error 2) |
-| burner.privatebin-public | burner.paste | http | ❌ False | 193.474706ms | 4997 | <!DOCTYPE html><html lang=\ |
+| burner.privatebin-public | burner.paste | http | ❌ False | 178.53387800000002ms | 4997 | <!DOCTYPE html><html lang=\ |
 | paste.rentry-cdp | burner.paste | cdp | ❌ False | 0ms | 0 |  |
-| local.magick-optimize | image.optimize | cli | ✅ True | 12.994034999999998ms | 106 | RIFFb\u0000\u0000\u0000WEBPVP8 V\u0000\u0000\u0000\u0010\u0006\u0000�\u0001*d\u0 |
-| diagrams.kroki | diagram.render | http | ✅ True | 4124.1874530000005ms | 59046 | <!DOCTYPE html>\n<html lang=\ |
-| render.qrserver | render.qr | http | ✅ True | 6541.360863999999ms | 10858 | <?xml version=\ |
-| local.ollama | ai.complete | cli | ❌ False | 7.780517ms | 0 | command: exit exit status: 7 stderr:  |
-| local.pandoc-convert | doc.convert | cli | ❌ False | 0.34567099999999995ms | 0 | io: No such file or directory (os error 2) |
-| burner.1secmail-public | burner.inbox | http | ❌ False | 3419.724853ms | 0 | error sending request for url (https://www.1secmail.com/api/v1/?action=getMessag |
-| local.zbarimg | image.decode_qr | cli | ✅ True | 14.988186ms | 20 | https://example.com\n |
-| wiki.rest | wiki.summary | http | ✅ True | 122.251356ms | 2317 | {\ |
-| local.tesseract-ocr | ocr.extract | cli | ✅ True | 132.353529ms | 12 | HELLO WORLD\n |
-| local.yt-dlp-audio | media.extract_audio | cli | ❌ False | 5784.567317000001ms | 0 | command: exit exit status: 1 stderr: ERROR: [generic] example: Unable to downloa |
-| local.ffmpeg-audio | media.extract_audio | cli | ✅ True | 84.38763200000001ms | 4387 | ID3\u0004\u0000\u0000\u0000\u0000\u0000#TSSE\u0000\u0000\u0000\u000f\u0000\u0000 |
-| sec.osv | sec.cve | http | ❌ False | 3343.667152ms | 73 | {\ |
-| research.semanticscholar | research.papers | http | ❌ False | 30011.391477ms | 0 | error sending request for url (https://api.semanticscholar.org//graph/v1/paper/s |
-| code.piston-public | code.run | http | ❌ False | 30009.340275ms | 0 | error sending request for url (https://emkc.org/api/?/v2/piston/execute={%22lang |
-| pkg.crates-io | pkg.info | http | ✅ True | 5197.87107ms | 478598 | {\ |
-| local.libreoffice | doc.office2pdf | cli | ❌ False | 518.985032ms | 0 | io: No such file or directory (os error 2) |
-| local.qpdf-split | pdf.split | cli | ❌ False | 8.000982ms | 0 | command: exit exit status: 3 stderr: WARNING: /tmp/pseudomedusa/bfc53354-f760-43 |
-| web2md.jina-reader | web2md | http | ✅ True | 8815.850286ms | 1465 | Title: Example Domain\n\nURL Source: https://example.com/\n\nPublished Time: Wed |
+| translate.lingva-public | translate.text | http | ❌ False | 3174.254246ms | 5293 | <!DOCTYPE html><html lang=\ |
+| translate.mymemory | translate.text | http | ❌ False | 4074.83719ms | 196 | <!DOCTYPE HTML PUBLIC \ |
+| local.zbarimg | image.decode_qr | cli | ✅ True | 21.763835ms | 20 | https://example.com\n |
+| local.whisper-cpp | audio.transcribe | cli | ❌ False | 1742.685664ms | 0 | io: No such file or directory (os error 2) |
+| render.qrserver | render.qr | http | ✅ True | 801.440652ms | 10858 | <?xml version=\ |
+| maps.nominatim-public | geocode.reverse | http | ❌ False | 20011.209359999997ms | 0 | error sending request for url (https://nominatim.openstreetmap.org//reverse?lat= |
+| local.rembg | image.remove_bg | cli | ⏭️  SKIP | — | — | binary not installed |
+| archive.web | archive.save | http | ❌ False | 5662.547605000001ms | 207 | <!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1 |
+| wiki.rest | wiki.summary | http | ✅ True | 165.133665ms | 2317 | {\ |
+| weather.open-meteo | weather.forecast | http | ✅ True | 843.364594ms | 530 | {\ |
+| local.yt-dlp-audio | media.extract_audio | cli | ✅ True | 1862.3594589999998ms | 11 | 2026.12.12\n |
+| local.ffmpeg-audio | media.extract_audio | cli | ✅ True | 93.534274ms | 4387 | ID3\u0004\u0000\u0000\u0000\u0000\u0000#TSSE\u0000\u0000\u0000\u000f\u0000\u0000 |
+| search.searxng-public | search.web | http | ❌ False | 3623.999276ms | 17 | Too Many Requests |
+| search.ddg-cdp | search.web | cdp | ❌ False | 0ms | 0 |  |
+| diagrams.kroki | diagram.render | http | ✅ True | 4147.157866ms | 59046 | <!DOCTYPE html>\n<html lang=\ |
+| local.ollama | ai.complete | cli | ❌ False | 6.611701ms | 0 | command: exit exit status: 7 stderr:  |
+| local.qpdf-split | pdf.split | cli | ✅ True | 12.772667ms | 562 | %PDF-1.4\n%����\n1 0 obj\n<< /Pages 2 0 R /Type /Catalog >>\nendobj\n2 0 obj\n<< |
+| research.semanticscholar | research.papers | http | ❌ False | 358.40301200000005ms | 22 | {\ |
+| local.magick-optimize | image.optimize | cli | ✅ True | 12.953444999999999ms | 106 | RIFFb\u0000\u0000\u0000WEBPVP8 V\u0000\u0000\u0000\u0010\u0006\u0000�\u0001*d\u0 |
+| pkg.crates-io | pkg.info | http | ✅ True | 5144.553706ms | 478598 | {\ |
+| code.piston-public | code.run | http | ❌ False | 3489.804475ms | 4605 | <!doctype html>\n<html lang=\ |
+| local.libreoffice | doc.office2pdf | cli | ✅ True | 474.068212ms | 11804 | %PDF-1.7\n%äüöß\n2 0 obj\n<</Length 3 0 R/Filter/FlateDecode>>\nstream\nx�-�M\u0 |
+| maps.osrm-public | route.driving | http | ❌ False | 837.5898010000001ms | 88 | {\ |
+| finance.frankfurter | finance.fx | http | ✅ True | 5220.321572ms | 71 | {\ |
+| local.tesseract-ocr | ocr.extract | cli | ✅ True | 159.144058ms | 12 | HELLO WORLD\n |
+| sec.osv | sec.cve | http | ❌ False | 5417.627682ms | 73 | {\ |
+| local.7z | archive.extract | cli | ✅ True | 6.230259ms | 716 | \n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\n 64-bit  |
+| net.cloudflare-doh | net.inspect | http | ❌ False | 194.656336ms | 0 |  |
+| web2md.jina-reader | web2md | http | ✅ True | 8692.31579ms | 1465 | Title: Example Domain\n\nURL Source: https://example.com/\n\nPublished Time: Wed |
 | web.dom-extract | web2md | cdp | ❌ False | 0ms | 0 |  |
-| translate.lingva-public | translate.text | http | ❌ False | 8167.367734999999ms | 5292 | <!DOCTYPE html><html lang=\ |
-| translate.mymemory | translate.text | http | ❌ False | 6037.325175ms | 196 | <!DOCTYPE HTML PUBLIC \ |
-| local.7z | archive.extract | cli | ❌ False | 4.9571570000000005ms | 0 | io: Is a directory (os error 21) |
+| burner.1secmail-public | burner.inbox | http | ❌ False | 420.54371299999997ms | 0 | error sending request for url (https://www.1secmail.com/api/v1/?action=getMessag |
+| local.pandoc-convert | doc.convert | cli | ⏭️  SKIP | — | — | binary not installed |
 
 ## Summary
 
-- **Total providers:** 35
-- **Passed:** 10 ✅
-- **Failed:** 25 ❌
-- **Skipped (binary not installed):** 0 ⏭️
-- **Average latency:** 2586.7ms
+- **Total providers:** 34
+- **Passed:** 15 ✅
+- **Failed:** 17 ❌
+- **Skipped (binary not installed):** 2 ⏭️
+- **Average latency:** 1843.8ms
 
-Generated on: 2026-12-26T10:31:25Z
+Generated on: 2026-12-26T10:48:18Z

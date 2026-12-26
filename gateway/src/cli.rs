@@ -30,7 +30,7 @@ pub enum CliError {
     Io(String),
     Command(String),
     Timeout,
-    NotFound,
+    NotFound(String),
 }
 
 impl std::fmt::Display for CliError {
@@ -39,7 +39,7 @@ impl std::fmt::Display for CliError {
             CliError::Io(s) => write!(f, "io: {s}"),
             CliError::Command(s) => write!(f, "command: {s}"),
             CliError::Timeout => write!(f, "timeout"),
-            CliError::NotFound => write!(f, "binary not found on PATH"),
+            CliError::NotFound(cmd) => write!(f, "command not found: {cmd}"),
         }
     }
 }
@@ -155,7 +155,13 @@ impl CliDriver {
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::piped());
 
-        let mut child = cmd.spawn().map_err(|e| CliError::Io(e.to_string()))?;
+        let mut child = match cmd.spawn() {
+            Ok(c) => c,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Err(CliError::NotFound(manifest.command.clone()))
+            }
+            Err(e) => return Err(CliError::Io(e.to_string())),
+        };
         let stderr_handle = child.stderr.take();
 
         let timeout = std::time::Duration::from_millis(manifest.timeout_ms);

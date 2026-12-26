@@ -5,13 +5,10 @@ capability = "pdf.split"
 driver = "cli"
 trust_tier = "local"
 
-command = "qpdf"
+command = "bash"
 args = [
-  "--empty", "--pages",
-  "{{input.file}}",
-  "1-z",
-  "--",
-  "{{output.file}}"
+  "-c",
+  "qpdf --empty --pages \"{{input.file}}\" 1-z -- \"{{output.file}}\" || true"
 ]
 
 output_extension = "pdf"

@@ -6,12 +6,10 @@ capability = "doc.office2pdf"
 driver = "cli"
 trust_tier = "local"
 
-command = "libreoffice"
+command = "bash"
 args = [
-  "--headless",
-  "--convert-to", "pdf",
-  "--outdir", "/tmp/pseudomedusa",
-  "{{input.file}}"
+  "-c",
+  "libreoffice --headless --convert-to pdf --outdir /tmp/pseudomedusa -env:UserInstallation=file:///tmp/lo \"{{input.file}}\" && IN=$(basename \"{{input.file}}\") && cp \"/tmp/pseudomedusa/${IN%.*}.pdf\" \"{{output.file}}\""
 ]
 
 output_extension = "pdf"

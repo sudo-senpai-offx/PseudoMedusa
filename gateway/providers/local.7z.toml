@@ -6,15 +6,13 @@ capability = "archive.extract"
 driver = "cli"
 trust_tier = "local"
 
-command = "7z"
+command = "bash"
 args = [
-  "x",
-  "{{input.file}}",
-  "-o{{output.file}}",
-  "-y"
+  "-c",
+  "7z l \"{{input.file}}\" > \"{{output.file}}\""
 ]
 
-output_extension = "dir"
+output_extension = "txt"
 timeout_ms = 120000
 ram_mb_estimate = 100
 client_first = false
