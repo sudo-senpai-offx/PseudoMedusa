@@ -8,6 +8,7 @@
 use serde_json::json;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
+use tokio::time::{timeout, Duration};
 
 use crate::Value;
 
@@ -241,9 +242,10 @@ pub async fn run_cdp_recipe(
     target_url: &str,
     recipe: &[CdpRecipeStep],
     input: &serde_json::Value,
-    _timeout_ms: u64,
+    timeout_ms: u64,
 ) -> Result<serde_json::Value, CdpError> {
-    let mut conn = WsConn::connect(cdp_endpoint).await?;
+    let body = async {
+        let mut conn = WsConn::connect(cdp_endpoint).await?;
 
     // 1. Create incognito browser context.
     let ctx = cdp_call(&mut conn, None, "Target.createBrowserContext", json!({})).await?;
@@ -304,6 +306,11 @@ pub async fn run_cdp_recipe(
     .await;
 
     result
+    };
+
+    timeout(Duration::from_millis(timeout_ms), body)
+        .await
+        .map_err(|_e| CdpError::Protocol(format!("CDP recipe timed out after {timeout_ms}ms")))?
 }
 
 async fn run_recipe_steps(
