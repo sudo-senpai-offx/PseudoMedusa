@@ -137,7 +137,9 @@ impl WsConn {
             header.push(0x80 | 127);
             header.extend_from_slice(&(len as u64).to_be_bytes());
         }
-        let mask: [u8; 4] = [0xA1, 0xB2, 0xC3, 0xD4];
+        let mask: [u8; 4] = (NEXT_WS_KEY
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed) as u32)
+            .to_be_bytes();
         header.extend_from_slice(&mask);
         let masked: Vec<u8> =
             payload.iter().enumerate().map(|(i, b)| b ^ mask[i % 4]).collect();
@@ -195,23 +197,25 @@ async fn cdp_call(
     method: &str,
     params: serde_json::Value,
 ) -> Result<serde_json::Value, CdpError> {
+    let id = NEXT_WS_KEY.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let msg = if let Some(sid) = session_id {
-        json!({"method": method, "params": params, "sessionId": sid})
+        json!({"id": id, "method": method, "params": params, "sessionId": sid})
     } else {
-        json!({"method": method, "params": params})
+        json!({"id": id, "method": method, "params": params})
     };
     conn.send_text(&msg.to_string()).await?;
 
-    // Read frames until we find a response object (has "result" or "error").
-    // Unsolicited events (have "method" but no "id") are skipped.
+    // Read frames until we find the response matching our id.
+    // Unsolicited events (have "method" but no matching "id") are skipped.
+    let expected_id = id as u64;
     loop {
         let text = conn.recv_text().await?;
         let v: serde_json::Value = match serde_json::from_str(&text) {
             Ok(v) => v,
             Err(_) => continue,
         };
-        if v.get("method").is_some() && v.get("id").is_none() {
-            continue; // event, not a response
+        if v.get("id").and_then(|v| v.as_u64()) != Some(expected_id) {
+            continue; // event or another command's response, not ours
         }
         if let Some(err) = v.get("error") {
             return Err(CdpError::Protocol(err.to_string()));
@@ -254,13 +258,14 @@ pub async fn run_cdp_recipe(
         .and_then(|v| v.as_str())
         .ok_or_else(|| CdpError::Protocol("no browserContextId".into()))?;
 
-    // 2. Create a blank target in that context.
+    // 2. Create a target navigated to the target URL in that context.
+    let nav_url = render_value(target_url, input);
     let tgt = cdp_call(
         &mut conn,
         None,
         "Target.createTarget",
         json!({
-            "url": "about:blank",
+            "url": nav_url,
             "browserContextId": browser_context_id,
         }),
     )
@@ -320,27 +325,11 @@ async fn run_recipe_steps(
     recipe: &[CdpRecipeStep],
     input: &serde_json::Value,
 ) -> Result<serde_json::Value, CdpError> {
-    // 4. Enable domains + block heavy assets (Image/Stylesheet/Font/Media).
+    // 4. Enable domains.
     let _ = cdp_call(conn, Some(session_id), "Page.enable", json!({})).await;
     let _ = cdp_call(conn, Some(session_id), "Network.enable", json!({})).await;
-    let _ = cdp_call(
-        conn,
-        Some(session_id),
-        "Fetch.enable",
-        json!({"handleAuthRequests": false}),
-    )
-    .await;
 
-    // 5. Navigate to the target URL.
-    let _ = cdp_call(
-        conn,
-        Some(session_id),
-        "Page.navigate",
-        json!({"url": target_url}),
-    )
-    .await;
-
-    // 6. Execute recipe steps.
+    // 5. Execute recipe steps.
     let mut last = serde_json::Value::Null;
     for step in recipe {
         last = run_step(conn, session_id, step, input).await?;
