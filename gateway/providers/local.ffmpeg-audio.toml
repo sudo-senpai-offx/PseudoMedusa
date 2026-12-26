@@ -21,7 +21,7 @@ client_first = false
 
 [probe]
 method = "POST"
-payload = ""
+payload = "file:gateway/providers/fixtures/hello.wav"
 expect_status = 200
 expect_contains = ""
 timeout_ms = 120000

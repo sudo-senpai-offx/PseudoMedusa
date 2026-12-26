@@ -21,6 +21,6 @@ client_first = false
 
 [probe]
 method = "POST"
-payload = ""
+payload = "file:gateway/providers/fixtures/hello.txt"
 expect_status = 200
 expect_contains = ""

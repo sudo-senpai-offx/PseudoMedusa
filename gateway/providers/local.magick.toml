@@ -22,7 +22,7 @@ client_first = false
 
 [probe]
 method = "POST"
-payload = ""
+payload = "file:gateway/providers/fixtures/hello.png"
 expect_status = 200
 expect_contains = ""
 timeout_ms = 60000

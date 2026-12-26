@@ -5,12 +5,10 @@ capability = "ocr.extract"
 driver = "cli"
 trust_tier = "local"
 
-command = "tesseract"
+command = "bash"
 args = [
-  "{{input.file}}",
-  "stdout",
-  "--oem", "1",
-  "-l", "eng"
+  "-c",
+  "tesseract {{input.file}} stdout --oem 1 -l eng > {{output.file}}"
 ]
 
 output_extension = "txt"
@@ -20,7 +18,7 @@ client_first = false
 
 [probe]
 method = "POST"
-payload = ""
+payload = "file:gateway/providers/fixtures/text.png"
 expect_status = 200
 expect_contains = ""
 timeout_ms = 120000

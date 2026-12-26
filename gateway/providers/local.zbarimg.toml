@@ -6,11 +6,10 @@ capability = "image.decode_qr"
 driver = "cli"
 trust_tier = "local"
 
-command = "zbarimg"
+command = "bash"
 args = [
-  "--raw",
-  "--quiet",
-  "{{input.file}}"
+  "-c",
+  "zbarimg --raw --quiet {{input.file}} > {{output.file}}"
 ]
 
 output_extension = "txt"
@@ -20,6 +19,6 @@ client_first = false
 
 [probe]
 method = "POST"
-payload = ""
+payload = "file:gateway/providers/fixtures/qr.png"
 expect_status = 200
 expect_contains = ""

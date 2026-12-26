@@ -925,7 +925,49 @@ pub async fn probe(
             }
         }
         "cli" => {
-            // For CLI probes, write payload to temp input and run the command
+            // For CLI probes, write payload to temp input and run the command.
+            // Input resolution:
+            //   - probe.payload starts with "file:" → read the file at the
+            //     remaining path as binary input; uses its extension as
+            //     {{input.file}}.
+            //   - probe.payload is a JSON object → each key becomes
+            //     {{input.<key>}} (e.g. { url = "..." } sets {{input.url}});
+            //     the raw payload bytes are still written as the temp file.
+            //   - probe.payload is a plain URL string → passes as
+            //     {{input.url}} with empty input bytes.
+            //   - otherwise → payload bytes written as temp file, no url.
+            let payload_str = probe.payload.clone();
+            let (input_bytes, input_extension, input_url) =
+                if let Some(fixture_rel) = payload_str.strip_prefix("file:") {
+                    let fixture_path = std::path::Path::new(fixture_rel);
+                    let ext = fixture_path
+                        .extension()
+                        .and_then(|e| e.to_str())
+                        .map(|e| e.to_string());
+                    match std_fs::read(fixture_rel) {
+                        Ok(bytes) => (Bytes::from(bytes), ext, None),
+                        Err(e) => {
+                            return (
+                                StatusCode::BAD_REQUEST,
+                                Json(json!({"error": "fixture_read_failed", "path": fixture_rel, "detail": e.to_string()})),
+                            )
+                                .into_response();
+                        }
+                    }
+                } else if let Ok(val) = serde_json::from_str::<serde_json::Value>(&payload_str) {
+                    if let Some(obj) = val.as_object() {
+                        let url = obj.get("url").and_then(|v| v.as_str()).map(|s| s.to_string());
+                        (Bytes::from(payload_str.clone().into_bytes()), None, url)
+                    } else {
+                        (Bytes::from(payload_str.clone().into_bytes()), None, None)
+                    }
+                } else if payload_str.starts_with("http://") || payload_str.starts_with("https://") {
+                    // Plain URL string — pass as {{input.url}} with empty input bytes
+                    (Bytes::new(), None, Some(payload_str))
+                } else {
+                    (Bytes::from(payload_str.into_bytes()), None, None)
+                };
+
             let command = match &manifest.command {
                 Some(c) => c.clone(),
                 None => {
@@ -948,7 +990,12 @@ pub async fn probe(
                 trust_tier: manifest.trust_tier.clone(),
             };
 
-            match router.cli_driver.run_manifest(&cli_manifest, probe.payload.as_bytes(), None, None).await
+            match router.cli_driver.run_manifest(
+                &cli_manifest,
+                &input_bytes,
+                input_extension.as_deref(),
+                input_url.as_deref(),
+            ).await
             {
                 Ok((_status, output)) => {
                     let byte_len = output.len();

@@ -22,6 +22,6 @@ client_first = false
 
 [probe]
 method = "POST"
-payload = "Q1VJVA=="  # base64 of minimal 1-second silence WAV header placeholder
+payload = "file:gateway/providers/fixtures/hello.wav"
 expect_status = 200
 expect_contains = ""
