@@ -13,20 +13,17 @@
 
 const CACHE_NAME = "pseudomedusa-v0.4.0";
 const SHELL_ASSETS = [
-  "/",
-  "/index.html",
   "/manifest.webmanifest",
-  "/icon-32.png",
-  "/icon-128.png",
-  "/icon-256.png",
-  "/icon-512.png",
+  "/sw.js",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
 ];
 
 const CLIENT_WASM_ORIGINS = [
   "https://squoosh.app",
   "https://excalidraw.com",
-  "https://cyberchef.io",
-  "https://bento.pdf",
+  "https://gchq.github.io/CyberChef/",
+  "https://www.bentopdf.com",
 ];
 
 // Install: cache shell assets
